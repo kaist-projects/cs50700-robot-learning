@@ -64,10 +64,16 @@ class OutcomeSettings:
 
 @dataclass(frozen=True)
 class LayoutSettings:
-    """Where the two arms stand (left at +y, right at -y) and where the camera prop starts on the table."""
+    """Where the two arms stand (left at +y, right at -y) and where the camera prop starts on the table.
+
+    Each reset moves the camera prop by a uniform random offset from its start, within these ranges, so the hands
+    must turn to grasp and aim it. Set both to 0 for a fixed start.
+    """
 
     arm_base_y_m: float = 0.5
     camera_prop_start: tuple[float, float, float] = (0.35, 0.15, 0.001)
+    camera_prop_xy_range_m: float = 0.04
+    camera_prop_yaw_range_deg: float = 60.0
 
 
 @dataclass(frozen=True)
@@ -153,6 +159,9 @@ class CameraShutterSceneCfg(InteractiveSceneCfg):
         data_types=["rgb"],
         spawn=sim_utils.PinholeCameraCfg(focal_length=50.0, horizontal_aperture=36.0, clipping_range=(0.01, 5.0)),
         offset=CameraCfg.OffsetCfg(pos=(0.071, 0.0099, 0.0338), rot=(0.0, 0.0, 0.0, 1.0), convention="world"),
+        # The lens moves with the camera prop, and lens_aim_error reads this pose. By default Isaac Lab keeps a
+        # camera's pose from initialization, which would freeze the aim error at its starting value.
+        update_latest_camera_pose=True,
     )
 
 
@@ -197,9 +206,25 @@ class ObservationsCfg:
 
 @configclass
 class EventsCfg:
-    """What a reset does: every object returns to its initial state."""
+    """What a reset does: every object returns to its initial state, then the camera prop gets a random start pose.
+
+    Terms run in the order listed, so the random pose is applied after the scene reset.
+    """
 
     reset_all = EventTerm(func=mdp.reset_scene_to_default, mode="reset")
+    randomize_camera_prop = EventTerm(
+        func=mdp.reset_root_state_uniform,
+        mode="reset",
+        params={
+            "pose_range": {
+                "x": (-LAYOUT.camera_prop_xy_range_m, LAYOUT.camera_prop_xy_range_m),
+                "y": (-LAYOUT.camera_prop_xy_range_m, LAYOUT.camera_prop_xy_range_m),
+                "yaw": tuple(math.radians(s * LAYOUT.camera_prop_yaw_range_deg) for s in (-1, 1)),
+            },
+            "velocity_range": {},
+            "asset_cfg": SceneEntityCfg("camera_prop"),
+        },
+    )
 
 
 @configclass

@@ -14,7 +14,7 @@ from isaaclab.envs.mdp.actions.actions_cfg import DifferentialInverseKinematicsA
 from isaaclab.sensors import CameraCfg
 from isaaclab.utils import configclass
 
-from isaaclab_assets.robots.franka import FRANKA_PANDA_HIGH_PD_CFG  # isort: skip
+from isaaclab_assets.robots.franka import FRANKA_PANDA_LEGACY_HIGH_PD_CFG  # isort: skip
 
 from common import frames
 
@@ -35,11 +35,16 @@ FRANKA_READY_JOINT_POS = {
 
 
 def arm_cfg(prim_name: str, pos: tuple[float, float, float], yaw_deg: float) -> ArticulationCfg:
-    """Franka Panda with its hand, loaded from the local asset copy and placed at `pos`."""
-    return FRANKA_PANDA_HIGH_PD_CFG.replace(
+    """Franka Panda with its hand, loaded from the local asset copy and placed at `pos`.
+
+    The local copy is Isaac Lab's legacy USD, so it takes the legacy config. FRANKA_PANDA_HIGH_PD_CFG is for the
+    newer franka_panda.usda, where a mimic constraint drives panda_finger_joint2; on the legacy USD that finger is left
+    with no drive and cannot grip.
+    """
+    return FRANKA_PANDA_LEGACY_HIGH_PD_CFG.replace(
         prim_path=f"{{ENV_REGEX_NS}}/{prim_name}",
-        spawn=FRANKA_PANDA_HIGH_PD_CFG.spawn.replace(usd_path=str(FRANKA_USD)),
-        init_state=FRANKA_PANDA_HIGH_PD_CFG.init_state.replace(
+        spawn=FRANKA_PANDA_LEGACY_HIGH_PD_CFG.spawn.replace(usd_path=str(FRANKA_USD)),
+        init_state=FRANKA_PANDA_LEGACY_HIGH_PD_CFG.init_state.replace(
             pos=pos, rot=frames.yaw_quat(yaw_deg), joint_pos=FRANKA_READY_JOINT_POS
         ),
     )

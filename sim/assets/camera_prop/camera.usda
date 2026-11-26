@@ -13,7 +13,11 @@
     slightly inside the visual mesh, and hidden from rendering with purpose "guide".
     - body: main box up to the top-plate height around the button, plus the lens cylinder.
     - shutter_button: the release-button head on a prismatic joint along +z, from
-      0 (released) to -4 mm (fully pressed). The Isaac Lab actuator config sets the spring."""
+      0 (released) to -4 mm (fully pressed). The Isaac Lab actuator config sets the spring.
+    - GripMaterial: rubber-like friction on the body colliders, plus a torsional contact patch on
+      the housing. A parallel gripper holds the camera at one end, so the camera's weight and the
+      press on the button twist it about the finger axis; at PhysX's default friction it rolls out
+      of the grasp."""
 )
 
 def Xform "CameraProp" (
@@ -33,10 +37,12 @@ def Xform "CameraProp" (
         }
 
         def Cube "housing_collider" (
-            prepend apiSchemas = ["PhysicsCollisionAPI"]
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
         )
         {
             uniform token purpose = "guide"
+            rel material:binding:physics = </CameraProp/GripMaterial>
+            float physxCollision:torsionalPatchRadius = 0.01
             double size = 1
             double3 xformOp:translate = (0.0005, 0.0001, 0.036)
             float3 xformOp:scale = (0.035, 0.136, 0.071)
@@ -44,10 +50,11 @@ def Xform "CameraProp" (
         }
 
         def Cylinder "lens_collider" (
-            prepend apiSchemas = ["PhysicsCollisionAPI"]
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
         )
         {
             uniform token purpose = "guide"
+            rel material:binding:physics = </CameraProp/GripMaterial>
             uniform token axis = "X"
             double height = 0.052
             double radius = 0.025
@@ -100,5 +107,15 @@ def Xform "CameraProp" (
         float drive:linear:physics:stiffness = 500
         float drive:linear:physics:damping = 5
         float drive:linear:physics:targetPosition = 0
+    }
+
+    def Material "GripMaterial" (
+        prepend apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+    )
+    {
+        float physics:staticFriction = 1.2
+        float physics:dynamicFriction = 1.0
+        float physics:restitution = 0
+        uniform token physxMaterial:frictionCombineMode = "max"
     }
 }
