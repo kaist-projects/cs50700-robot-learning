@@ -97,11 +97,26 @@ class TableCamSettings:
     focal_length_mm: float = 18.0
 
 
+@dataclass(frozen=True)
+class WristCamSettings:
+    """Fixed optical mounts in panda_hand coordinates, angled toward the interaction.
+
+    These virtual side mounts reduce occlusion by the opposite palm. The camera
+    housings and mounting brackets are not modeled as collision geometry.
+    """
+
+    left_eye: tuple[float, float, float] = (0.09, -0.16, 0.06)
+    left_target: tuple[float, float, float] = (0.09, 0.0, 0.09)
+    right_eye: tuple[float, float, float] = (-0.04, -0.16, 0.06)
+    right_target: tuple[float, float, float] = (0.0, 0.0, 0.112)
+
+
 TIMING = TimingSettings()
 OUTCOME = OutcomeSettings()
 LAYOUT = LayoutSettings()
 IMAGES = ImageSettings()
 TABLE_CAM = TableCamSettings()
+WRIST_CAMS = WristCamSettings()
 
 
 def _rgb_obs(camera_name: str) -> ObsTerm:
@@ -150,8 +165,22 @@ class CameraShutterSceneCfg(InteractiveSceneCfg):
         ),
         offset=_look_at(eye=TABLE_CAM.eye, target=TABLE_CAM.target),
     )
-    left_wrist_cam = franka.wrist_cam_cfg("RobotLeft", image_size=IMAGES.image_size)
-    right_wrist_cam = franka.wrist_cam_cfg("RobotRight", image_size=IMAGES.image_size)
+    left_wrist_cam = franka.wrist_cam_cfg("RobotLeft", image_size=IMAGES.image_size).replace(
+        offset=CameraCfg.OffsetCfg(
+            pos=WRIST_CAMS.left_eye,
+            rot=frames.look_at_quat(WRIST_CAMS.left_eye, WRIST_CAMS.left_target),
+            convention="world",
+        ),
+        update_latest_camera_pose=True,
+    )
+    right_wrist_cam = franka.wrist_cam_cfg("RobotRight", image_size=IMAGES.image_size).replace(
+        offset=CameraCfg.OffsetCfg(
+            pos=WRIST_CAMS.right_eye,
+            rot=frames.look_at_quat(WRIST_CAMS.right_eye, WRIST_CAMS.right_target),
+            convention="world",
+        ),
+        update_latest_camera_pose=True,
+    )
     lens_cam = CameraCfg(
         prim_path="{ENV_REGEX_NS}/CameraProp/body/lens_cam",
         height=IMAGES.image_size,
