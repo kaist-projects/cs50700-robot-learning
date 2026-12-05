@@ -1,0 +1,79 @@
+{
+  "device": "cpu",
+  "test_1_strict_base_load": {
+    "base_total_params": 450046176,
+    "haf_total_params": 450048336,
+    "haf_trainable_params": 99883152,
+    "stage_emb_params": 2160
+  },
+  "test_2_legacy_equivalence": {
+    "predict_chunk_diff": 0.0,
+    "expert_forward_max_abs_diff": 0.0,
+    "full_model_even_kv_layers": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14
+    ],
+    "num_steps_override_ok": true
+  },
+  "test_3_masks_and_roundtrip": {
+    "masks_ok": true,
+    "decode_roundtrip_ok": true
+  },
+  "test_4_layer_routing_and_causal": {
+    "even_cached_layers": [
+      0
+    ],
+    "s0_to_s1_diff": 5.28125,
+    "s1_to_s2_diff": 4.84375
+  },
+  "test_5_nograd_cache_parity": {
+    "max_grad_diff_nograd_vs_detach": 0.0,
+    "state_proj_grad_max": 1.1539432307472453e-06,
+    "stage_emb_grad_max": [
+      0.0,
+      0.0,
+      4.926505062030628e-05
+    ]
+  },
+  "test_6_episode_tail_and_deploy": {
+    "tail_mask_corrupt_diff": 0.0,
+    "deploy_label_indep_diff": 0.0
+  },
+  "test_7_training_batches": {
+    "steps_checked": [
+      929,
+      930,
+      931,
+      932,
+      933
+    ],
+    "macro_batch_exact_match": true
+  },
+  "test_8_overfit_worker_agg": {
+    "overfit_loss_start": 1.5631680488586426,
+    "overfit_loss_end": 0.6678485870361328,
+    "worker_repro_diff": 0.0,
+    "legacy_agg_successes": [
+      5,
+      12
+    ],
+    "legacy_paired_diff_pp": {
+      "delta_pp": 35.0,
+      "ci95_pp": [
+        5.0,
+        60.0
+      ],
+      "resamples": 10000,
+      "bootstrap_seed": 20261205
+    },
+    "legacy_mcnemar_p": 0.0654296875
+  },
+  "elapsed_seconds": 199.72663138527423,
+  "status": "all_passed"
+}

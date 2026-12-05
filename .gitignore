@@ -2,3 +2,14 @@ __pycache__/
 sim/outputs/
 collect/datasets/
 .gitnexus/
+*.hdf5
+*.safetensors
+*.pt
+*.pt.gz
+*.sock
+.lock
+.runner.lock
+.venv*/
+train/smolvla_haf/assets/smolvla_base/
+train/smolvla_haf/assets/smolvlm_processor/
+train/smolvla_haf/runs*/
