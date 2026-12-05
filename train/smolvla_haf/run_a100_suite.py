@@ -508,16 +508,11 @@ def main_suite(args):
         return
 
     log("=== STAGE 4: TEST-80 LOCKED EVALUATION & LATENCY BENCHMARK ===")
-    # Sanity-check A100-trained single_s17 on dev-20
-    eval_policy(
-        "dev20_a100_single_s17", ms_single[17], "single", 10, DEV_SEEDS,
-        RUNS / "evaluation/dev20/single_s17_step10000.jsonl",
-    )
-
     test_dir = RUNS / "evaluation/test80"
     test_dir.mkdir(parents=True, exist_ok=True)
     shards = args.eval_shards
 
+    # Run primary 3-seed comparison pairs first, then controls & mechanism ablations.
     for s in (17, 18, 19):
         eval_policy(
             f"test80_single_s{s}", ms_single[s], "single", 10, TEST_SEEDS,
@@ -544,6 +539,12 @@ def main_suite(args):
     eval_policy(
         "test80_haf_s17_budget", ms_budget, "haf", 10, TEST_SEEDS,
         test_dir / "haf_locked_s17_budget_matched.jsonl", parallel_shards=shards,
+    )
+
+    # Sanity-check A100-trained single_s17 on dev-20
+    eval_policy(
+        "dev20_a100_single_s17", ms_single[17], "single", 10, DEV_SEEDS,
+        RUNS / "evaluation/dev20/single_s17_step10000.jsonl",
     )
 
     benchmark_latency(
@@ -599,7 +600,7 @@ def main_suite(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage-limit", type=int, default=4, choices=(1, 2, 3, 4))
-    parser.add_argument("--eval-shards", type=int, default=2)
+    parser.add_argument("--eval-shards", type=int, default=1)
     parser.add_argument("--_shard", action="store_true")
     parser.add_argument("--ckpt", type=Path)
     parser.add_argument("--ckpt-step", type=int)
