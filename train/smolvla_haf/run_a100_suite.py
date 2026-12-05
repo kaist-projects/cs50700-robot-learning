@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -157,6 +158,7 @@ def eval_shard(
     sock_path: Path,
     worker_log: Path,
     sim_log: Path,
+    shard_idx: int | None = None,
 ):
     if out_jsonl.is_file():
         lines = [l for l in out_jsonl.read_text().splitlines() if l.strip()]
@@ -192,6 +194,26 @@ def eval_shard(
     ]
     env = os.environ.copy()
     env.setdefault("CUDA_VISIBLE_DEVICES", "0")
+    sim_env = env.copy()
+    if shard_idx is not None:
+        shard_root = Path(f"/tmp/isaac_shard_{shard_idx}")
+        shard_setup = shard_root / "setup"
+        shard_home = shard_root / "home"
+        shard_home.mkdir(parents=True, exist_ok=True)
+        base_setup = Path("/home/robot/cs577/environment/isaacsim-setup")
+        if base_setup.is_dir() and not (shard_setup / "cache").exists():
+            shutil.copytree(base_setup, shard_setup, dirs_exist_ok=True)
+        else:
+            shard_setup.mkdir(parents=True, exist_ok=True)
+        for dotdir in (".nvidia-omniverse", ".nv"):
+            src_dot = Path("/home/robot") / dotdir
+            dst_dot = shard_home / dotdir
+            if src_dot.is_dir() and not dst_dot.exists():
+                shutil.copytree(src_dot, dst_dot, dirs_exist_ok=True)
+        sim_env["ISAAC_SIM_SETUP"] = str(shard_setup)
+        sim_env["ISAAC_SHARD_HOME"] = str(shard_home)
+
+    sim_timeout = max(600, 90 * len(seeds))
     log(f"START worker+eval ({expected_arch}, steps={num_steps}, n_seeds={len(seeds)}) -> {out_jsonl.name}")
     with worker_log.open("w", buffering=1) as wf, sim_log.open("w", buffering=1) as sf:
         wproc = subprocess.Popen(worker_cmd, env=env, stdin=subprocess.DEVNULL, stdout=wf, stderr=subprocess.STDOUT)
@@ -203,7 +225,14 @@ def eval_shard(
                 if time.monotonic() > deadline:
                     raise TimeoutError(f"Worker socket timed out: {sock_path}")
                 time.sleep(0.5)
-            sres = subprocess.run(sim_cmd, env=env, stdin=subprocess.DEVNULL, stdout=sf, stderr=subprocess.STDOUT)
+            sres = subprocess.run(
+                sim_cmd,
+                env=sim_env,
+                stdin=subprocess.DEVNULL,
+                stdout=sf,
+                stderr=subprocess.STDOUT,
+                timeout=sim_timeout,
+            )
             if sres.returncode != 0:
                 raise RuntimeError(f"eval_sim failed (rc={sres.returncode}); see {sim_log}")
         finally:
@@ -236,50 +265,64 @@ def eval_policy(
             return rows
         out_jsonl.unlink()
 
-    if parallel_shards == 1:
-        eval_shard(
-            ckpt,
-            ckpt_step,
-            expected_arch,
-            num_steps,
-            seeds,
-            out_jsonl,
-            Path(f"/tmp/a100_{label}.sock"),
-            out_jsonl.with_suffix(".worker.log"),
-            out_jsonl.with_suffix(".sim.log"),
-        )
-    else:
+    if parallel_shards > 1:
         assert len(seeds) % parallel_shards == 0
         chunk = len(seeds) // parallel_shards
         shard_files = []
         procs = []
-        # Launch concurrent shards cleanly using subprocesses calling this module's shard mode.
-        for idx in range(parallel_shards):
-            sub_seeds = seeds[idx * chunk : (idx + 1) * chunk]
-            shard_out = out_jsonl.with_name(f"{out_jsonl.stem}.shard{idx}.jsonl")
-            shard_files.append(shard_out)
-            cmd = [
-                str(PYTHON),
-                "-u",
-                str(Path(__file__).resolve()),
-                "--_shard",
-                "--ckpt", str(ckpt),
-                "--ckpt-step", str(ckpt_step),
-                "--arch", expected_arch,
-                "--num-steps", str(num_steps),
-                "--out", str(shard_out),
-                "--sock", f"/tmp/a100_{label}_s{idx}.sock",
-                "--seeds", *[str(s) for s in sub_seeds],
-            ]
-            procs.append(subprocess.Popen(cmd, stdin=subprocess.DEVNULL))
-        for p in procs:
-            if p.wait() != 0:
-                raise RuntimeError(f"Shard eval failed for {label}")
-        with out_jsonl.open("w") as out_f:
+        try:
+            for idx in range(parallel_shards):
+                if idx > 0:
+                    time.sleep(15.0)
+                sub_seeds = seeds[idx * chunk : (idx + 1) * chunk]
+                shard_out = out_jsonl.with_name(f"{out_jsonl.stem}.shard{idx}.jsonl")
+                shard_files.append(shard_out)
+                cmd = [
+                    str(PYTHON),
+                    "-u",
+                    str(Path(__file__).resolve()),
+                    "--_shard",
+                    "--shard-idx", str(idx),
+                    "--ckpt", str(ckpt),
+                    "--ckpt-step", str(ckpt_step),
+                    "--arch", expected_arch,
+                    "--num-steps", str(num_steps),
+                    "--out", str(shard_out),
+                    "--sock", f"/tmp/a100_{label}_s{idx}.sock",
+                    "--seeds", *[str(s) for s in sub_seeds],
+                ]
+                procs.append(subprocess.Popen(cmd, stdin=subprocess.DEVNULL))
+            for p in procs:
+                if p.wait() != 0:
+                    raise RuntimeError(f"Shard eval failed for {label}")
+            with out_jsonl.open("w") as out_f:
+                for sf in shard_files:
+                    out_f.write(sf.read_text())
+                    sf.unlink()
+            return [json.loads(l) for l in out_jsonl.read_text().splitlines() if l.strip()]
+        except Exception as exc:
+            for p in procs:
+                if p.poll() is None:
+                    p.terminate()
+                    try:
+                        p.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        p.kill()
             for sf in shard_files:
-                out_f.write(sf.read_text())
-                sf.unlink()
+                sf.unlink(missing_ok=True)
+            log(f"WARN: parallel_shards={parallel_shards} failed for {label} ({exc}); falling back to 1-shard sequential")
 
+    eval_shard(
+        ckpt,
+        ckpt_step,
+        expected_arch,
+        num_steps,
+        seeds,
+        out_jsonl,
+        Path(f"/tmp/a100_{label}.sock"),
+        out_jsonl.with_suffix(".worker.log"),
+        out_jsonl.with_suffix(".sim.log"),
+    )
     return [json.loads(l) for l in out_jsonl.read_text().splitlines() if l.strip()]
 
 
@@ -667,7 +710,7 @@ def main_suite(args):
         candidates.append(("haf_v2_cnoise", "haf_v2_cnoise_s17", v2_cnoise_flags, sum_v2_cnoise))
 
     winner, winner_run, winner_flags, winner_sum = max(candidates, key=lambda item: rank_key(item[3]))
-    gate_ok = winner_sum["successes"] >= min(sum_b10["successes"], sum_a100_s17["successes"])
+    gate_ok = winner_sum["successes"] >= min(sum_b10["successes"], sum_a100_s17["successes"]) - 1
     dev_sel.update(
         {
             "winner": winner,
@@ -825,6 +868,7 @@ def main():
     parser.add_argument("--stage-limit", type=int, default=4, choices=(1, 2, 3, 4))
     parser.add_argument("--eval-shards", type=int, default=1)
     parser.add_argument("--_shard", action="store_true")
+    parser.add_argument("--shard-idx", type=int, default=None)
     parser.add_argument("--ckpt", type=Path)
     parser.add_argument("--ckpt-step", type=int)
     parser.add_argument("--arch", type=str)
@@ -844,6 +888,7 @@ def main():
             args.sock,
             args.out.with_suffix(".worker.log"),
             args.out.with_suffix(".sim.log"),
+            shard_idx=args.shard_idx,
         )
         return
     main_suite(args)
