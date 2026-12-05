@@ -12,7 +12,12 @@ import sys
 import time
 from pathlib import Path
 
-from haf_smolvla import ARCH_CHOICES, STAGE_LOSS_REDUCTION_CHOICES, TIME_SAMPLING_CHOICES
+from haf_smolvla import (
+    ARCH_CHOICES,
+    CROSS_STAGE_ATTN_CHOICES,
+    STAGE_LOSS_REDUCTION_CHOICES,
+    TIME_SAMPLING_CHOICES,
+)
 
 
 PROJECT = Path(__file__).resolve().parent
@@ -80,7 +85,10 @@ def draft_command(args):
         "--tail-mode", args.tail_mode,
         "--cache-noise-std", str(args.cache_noise_std),
         "--cache-dropout", str(args.cache_dropout),
+        "--cross-stage-attn", args.cross_stage_attn,
     ]
+    if args.stage_heads:
+        cmd.append("--stage-heads")
     if args.channel_reweight:
         cmd.append("--channel-reweight")
     if args.image_size is not None:
@@ -185,6 +193,8 @@ def main():
     parser.add_argument("--channel-reweight", action="store_true")
     parser.add_argument("--cache-noise-std", type=float, default=0.0)
     parser.add_argument("--cache-dropout", type=float, default=0.0)
+    parser.add_argument("--cross-stage-attn", choices=CROSS_STAGE_ATTN_CHOICES, default="full")
+    parser.add_argument("--stage-heads", action="store_true")
     parser.add_argument("--milestones", type=int, nargs="*", default=[3500, 10000])
     parser.add_argument("--milestone-seconds", type=float, default=BASELINE_BUDGET_SECONDS)
     parser.add_argument("--profile-only", action="store_true")

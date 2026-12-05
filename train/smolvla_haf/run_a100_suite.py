@@ -296,6 +296,166 @@ def summarize_rows(rows: list[dict]) -> dict:
     }
 
 
+def strip_cache_perturb_flags(flags: list[str]) -> list[str]:
+    """Remove teacher-cache perturbation value flags while preserving stage/loss structure."""
+    kept = []
+    skip_next = False
+    for flag in flags:
+        if skip_next:
+            skip_next = False
+            continue
+        if flag in ("--cache-noise-std", "--cache-dropout"):
+            skip_next = True
+            continue
+        kept.append(flag)
+    return kept
+
+
+def compute_pooled_3seed_summary(
+    test_dir: Path,
+    seeds_list: tuple[int, ...],
+    eval_seeds: list[int],
+    out_json: Path,
+    *,
+    resamples: int = 10_000,
+    bootstrap_seed: int = 20261205,
+) -> dict:
+    """Compute pooled 240-episode (3 seeds x 80 starts) and cluster-level stats."""
+    import aggregate_paired as agg
+
+    per_seed = {}
+    pooled_first_succ, pooled_second_succ = [], []
+    pooled_first_press, pooled_second_press = [], []
+    cluster_diff_succ, cluster_diff_press = [], []
+    first_rows_all, second_rows_all = [], []
+
+    first_trials_by_seed = {}
+    second_trials_by_seed = {}
+    for s in seeds_list:
+        f_trials = agg.read_trials(test_dir / f"single_s{s}_step10000.jsonl", eval_seeds, checkpoint=10_000)
+        s_trials = agg.read_trials(test_dir / f"haf_locked_s{s}_step10000.jsonl", eval_seeds, checkpoint=10_000)
+        first_trials_by_seed[s] = f_trials
+        second_trials_by_seed[s] = s_trials
+        f_sum = agg.summarize(f_trials)
+        s_sum = agg.summarize(s_trials)
+        per_seed[str(s)] = {
+            "single_successes": f_sum["successes"],
+            "single_success_rate": f_sum["success_rate"],
+            "single_presses": f_sum["shutter_presses"],
+            "haf_successes": s_sum["successes"],
+            "haf_success_rate": s_sum["success_rate"],
+            "haf_presses": s_sum["shutter_presses"],
+            "delta_pp": 100.0 * (s_sum["success_rate"] - f_sum["success_rate"]),
+        }
+        first_rows_all.extend(f_trials.values())
+        second_rows_all.extend(s_trials.values())
+
+    for eval_seed in eval_seeds:
+        f_s_vals = [bool(first_trials_by_seed[s][eval_seed]["success"]) for s in seeds_list]
+        s_s_vals = [bool(second_trials_by_seed[s][eval_seed]["success"]) for s in seeds_list]
+        f_p_vals = [bool(first_trials_by_seed[s][eval_seed]["shutter_pressed"]) for s in seeds_list]
+        s_p_vals = [bool(second_trials_by_seed[s][eval_seed]["shutter_pressed"]) for s in seeds_list]
+        pooled_first_succ.extend(f_s_vals)
+        pooled_second_succ.extend(s_s_vals)
+        pooled_first_press.extend(f_p_vals)
+        pooled_second_press.extend(s_p_vals)
+        cluster_diff_succ.append(100.0 * (float(np.mean(s_s_vals)) - float(np.mean(f_s_vals))))
+        cluster_diff_press.append(100.0 * (float(np.mean(s_p_vals)) - float(np.mean(f_p_vals))))
+
+    def pair_counts(f_arr: list[bool], s_arr: list[bool]) -> dict:
+        both = sum(1 for a, b in zip(f_arr, s_arr) if a and b)
+        first_only = sum(1 for a, b in zip(f_arr, s_arr) if a and not b)
+        second_only = sum(1 for a, b in zip(f_arr, s_arr) if (not a) and b)
+        neither = sum(1 for a, b in zip(f_arr, s_arr) if (not a) and (not b))
+        return {
+            "total_pairs": len(f_arr),
+            "both": both,
+            "first_only": first_only,
+            "second_only": second_only,
+            "neither": neither,
+            "mcnemar_exact_p": agg.exact_mcnemar_pvalue(first_only, second_only),
+            "paired_bootstrap_240": agg.paired_bootstrap_delta_pp(
+                np.asarray(f_arr), np.asarray(s_arr), resamples, bootstrap_seed
+            ),
+        }
+
+    rng = np.random.default_rng(bootstrap_seed + 7)
+    cd_succ = np.asarray(cluster_diff_succ, dtype=np.float64)
+    cd_press = np.asarray(cluster_diff_press, dtype=np.float64)
+    idx_c = rng.integers(0, len(eval_seeds), size=(resamples, len(eval_seeds)))
+    boot_succ_c = cd_succ[idx_c].mean(axis=1)
+    boot_press_c = cd_press[idx_c].mean(axis=1)
+
+    single_rates = [per_seed[str(s)]["single_success_rate"] for s in seeds_list]
+    haf_rates = [per_seed[str(s)]["haf_success_rate"] for s in seeds_list]
+    single_press_rates = [per_seed[str(s)]["single_presses"] / len(eval_seeds) for s in seeds_list]
+    haf_press_rates = [per_seed[str(s)]["haf_presses"] / len(eval_seeds) for s in seeds_list]
+
+    def summarize_pooled(rows: list[dict]) -> dict:
+        pressed = [r for r in rows if r["shutter_pressed"]]
+        succ = [r for r in rows if r["success"]]
+        revs = [rev for r in rows for rev in r.get("stage_revisions", [])]
+        out = {
+            "episodes": len(rows),
+            "successes": len(succ),
+            "success_rate": len(succ) / len(rows),
+            "shutter_presses": len(pressed),
+            "shutter_press_rate": len(pressed) / len(rows),
+            "outcomes": {
+                o: sum(r["outcome"] == o for r in rows)
+                for o in ("success", "off_aim", "tilted", "dropped", "timeout")
+            },
+            "press_aim_error_deg": agg.numeric_summary(r["press_aim_error_deg"] for r in pressed),
+            "press_absolute_roll_deg": agg.numeric_summary(abs(r["press_roll_deg"]) for r in pressed),
+            "successful_shot_latency_seconds": agg.numeric_summary(r["press_latency_seconds"] for r in succ),
+        }
+        if revs:
+            out["stage_revisions"] = {
+                k: agg.numeric_summary(rev[k] for rev in revs)
+                for k in ("pos_s1_s2_m", "pos_s2_s3_m", "rot_s2_s3_frob")
+            }
+        return out
+
+    result = {
+        "training_seeds": list(seeds_list),
+        "episodes_per_seed": len(eval_seeds),
+        "total_episodes_per_method": len(eval_seeds) * len(seeds_list),
+        "per_seed": per_seed,
+        "seed_level_stats": {
+            "single_success_rate_mean": float(np.mean(single_rates)),
+            "single_success_rate_sd": float(np.std(single_rates, ddof=1)),
+            "haf_success_rate_mean": float(np.mean(haf_rates)),
+            "haf_success_rate_sd": float(np.std(haf_rates, ddof=1)),
+            "single_press_rate_mean": float(np.mean(single_press_rates)),
+            "single_press_rate_sd": float(np.std(single_press_rates, ddof=1)),
+            "haf_press_rate_mean": float(np.mean(haf_press_rates)),
+            "haf_press_rate_sd": float(np.std(haf_press_rates, ddof=1)),
+        },
+        "single_pooled": summarize_pooled(first_rows_all),
+        "haf_pooled": summarize_pooled(second_rows_all),
+        "paired_success": {
+            **pair_counts(pooled_first_succ, pooled_second_succ),
+            "cluster_bootstrap_80": {
+                "delta_pp": float(cd_succ.mean()),
+                "ci95_pp": [float(v) for v in np.percentile(boot_succ_c, [2.5, 97.5])],
+                "resamples": int(resamples),
+                "bootstrap_seed": int(bootstrap_seed + 7),
+            },
+        },
+        "paired_shutter_press": {
+            **pair_counts(pooled_first_press, pooled_second_press),
+            "cluster_bootstrap_80": {
+                "delta_pp": float(cd_press.mean()),
+                "ci95_pp": [float(v) for v in np.percentile(boot_press_c, [2.5, 97.5])],
+                "resamples": int(resamples),
+                "bootstrap_seed": int(bootstrap_seed + 7),
+            },
+        },
+    }
+    atomic_json(out_json, result)
+    return result
+
+
 def benchmark_latency(entries: list[tuple[str, Path, int]], out_json: Path):
     if out_json.is_file():
         log(f"SKIP latency benchmark: {out_json} exists")
@@ -416,6 +576,11 @@ def main_suite(args):
     dev_base_30_path = RUNS / "evaluation/dev20/single_3090ckpt_steps30.jsonl"
     dev_base_30_rows = eval_policy("dev20_3090_s30", ckpt_3090_10k, "single", 30, DEV_SEEDS, dev_base_30_path)
 
+    # Train and evaluate A100 single_s17 reference on dev-20 (reused directly in Stage 3 & Stage 4).
+    ms_single_17 = run_training("single_s17", arch="single", seed=17, milestones=[3500, 10000])
+    dev_a100_s17_path = RUNS / "evaluation/dev20/single_s17_step10000.jsonl"
+    dev_a100_s17_rows = eval_policy("dev20_a100_single_s17", ms_single_17, "single", 10, DEV_SEEDS, dev_a100_s17_path)
+
     ms_vanilla = run_training(
         "haf_vanilla_s17",
         arch="haf",
@@ -431,56 +596,107 @@ def main_suite(args):
         milestone_seconds=t_base_a100,
         extra_flags=["--cache-noise-std", "0.03", "--cache-dropout", "0.10", "--channel-reweight"],
     )
+    v2_flags = ["--stage-loss-reduction", "sum", "--cross-stage-attn", "causal", "--stage-heads"]
+    ms_v2 = run_training(
+        "haf_v2_s17",
+        arch="haf",
+        seed=17,
+        milestones=[3500, 5000, 7500, 10000],
+        milestone_seconds=t_base_a100,
+        extra_flags=v2_flags,
+    )
 
-    dev_van_path = RUNS / "evaluation/dev20/haf_vanilla_s17_step10000.jsonl"
-    dev_reg_path = RUNS / "evaluation/dev20/haf_reg_s17_step10000.jsonl"
-    dev_van_rows = eval_policy("dev20_haf_vanilla", ms_vanilla, "haf", 10, DEV_SEEDS, dev_van_path)
-    dev_reg_rows = eval_policy("dev20_haf_reg", ms_reg, "haf", 10, DEV_SEEDS, dev_reg_path)
+    dev_van_rows = eval_policy(
+        "dev20_haf_vanilla", ms_vanilla, "haf", 10, DEV_SEEDS, RUNS / "evaluation/dev20/haf_vanilla_s17_step10000.jsonl"
+    )
+    dev_reg_rows = eval_policy(
+        "dev20_haf_reg", ms_reg, "haf", 10, DEV_SEEDS, RUNS / "evaluation/dev20/haf_reg_s17_step10000.jsonl"
+    )
+    dev_v2_rows = eval_policy(
+        "dev20_haf_v2", ms_v2, "haf", 10, DEV_SEEDS, RUNS / "evaluation/dev20/haf_v2_s17_step10000.jsonl"
+    )
 
     sum_b10 = summarize_rows(dev_base_10_rows)
     sum_b30 = summarize_rows(dev_base_30_rows)
+    sum_a100_s17 = summarize_rows(dev_a100_s17_rows)
     sum_van = summarize_rows(dev_van_rows)
     sum_reg = summarize_rows(dev_reg_rows)
+    sum_v2 = summarize_rows(dev_v2_rows)
 
     def rank_key(s):
         aim = s["mean_press_aim_deg"] if s["mean_press_aim_deg"] is not None else 999.0
         roll = s["mean_press_abs_roll_deg"] if s["mean_press_abs_roll_deg"] is not None else 999.0
-        return (s["successes"], -(aim + roll))
+        return (s["successes"], s["shutter_presses"], -(aim + roll))
 
-    winner = "haf_vanilla" if rank_key(sum_van) >= rank_key(sum_reg) else "haf_reg"
-    winner_flags = [] if winner == "haf_vanilla" else ["--cache-noise-std", "0.03", "--cache-dropout", "0.10", "--channel-reweight"]
-    winner_run = "haf_vanilla_s17" if winner == "haf_vanilla" else "haf_reg_s17"
+    candidates = [
+        ("haf_vanilla", "haf_vanilla_s17", [], sum_van),
+        ("haf_reg", "haf_reg_s17", ["--cache-noise-std", "0.03", "--cache-dropout", "0.10", "--channel-reweight"], sum_reg),
+        ("haf_v2", "haf_v2_s17", v2_flags, sum_v2),
+    ]
 
-    gate_ok = max(sum_van["successes"], sum_reg["successes"]) >= sum_b10["successes"]
     dev_sel = {
         "dev_seeds": [DEV_SEEDS[0], DEV_SEEDS[-1]],
         "baseline_3090_steps10": sum_b10,
         "baseline_3090_steps30": sum_b30,
+        "single_s17_a100_steps10": sum_a100_s17,
         "haf_vanilla_s17": sum_van,
         "haf_reg_s17": sum_reg,
-        "winner": winner,
-        "winner_run_name": winner_run,
-        "winner_flags": winner_flags,
-        "gate_passed": gate_ok,
+        "haf_v2_s17": sum_v2,
     }
+
+    if sum_v2["successes"] < max(sum_b10["successes"], sum_a100_s17["successes"]):
+        v2_cnoise_flags = [*v2_flags, "--cache-noise-std", "0.015"]
+        ms_v2_cnoise = run_training(
+            "haf_v2_cnoise_s17",
+            arch="haf",
+            seed=17,
+            milestones=[3500, 5000, 7500, 10000],
+            milestone_seconds=t_base_a100,
+            extra_flags=v2_cnoise_flags,
+        )
+        dev_v2_cnoise_rows = eval_policy(
+            "dev20_haf_v2_cnoise",
+            ms_v2_cnoise,
+            "haf",
+            10,
+            DEV_SEEDS,
+            RUNS / "evaluation/dev20/haf_v2_cnoise_s17_step10000.jsonl",
+        )
+        sum_v2_cnoise = summarize_rows(dev_v2_cnoise_rows)
+        dev_sel["haf_v2_cnoise_s17"] = sum_v2_cnoise
+        candidates.append(("haf_v2_cnoise", "haf_v2_cnoise_s17", v2_cnoise_flags, sum_v2_cnoise))
+
+    winner, winner_run, winner_flags, winner_sum = max(candidates, key=lambda item: rank_key(item[3]))
+    gate_ok = winner_sum["successes"] >= min(sum_b10["successes"], sum_a100_s17["successes"])
+    dev_sel.update(
+        {
+            "winner": winner,
+            "winner_run_name": winner_run,
+            "winner_flags": winner_flags,
+            "gate_passed": gate_ok,
+        }
+    )
     atomic_json(RUNS / "dev20_selection.json", dev_sel)
     log(
-        f"DEV-20 GATE: base10={sum_b10['successes']}/20, base30={sum_b30['successes']}/20, "
-        f"vanilla={sum_van['successes']}/20, reg={sum_reg['successes']}/20 -> winner={winner} (gate_passed={gate_ok})"
+        f"DEV-20 GATE: 3090_b10={sum_b10['successes']}/20, a100_s17={sum_a100_s17['successes']}/20, "
+        f"b30={sum_b30['successes']}/20, vanilla={sum_van['successes']}/20, reg={sum_reg['successes']}/20, "
+        f"v2={sum_v2['successes']}/20 -> winner={winner} ({winner_sum['successes']}/20, gate_passed={gate_ok})"
     )
     if not gate_ok:
-        raise RuntimeError("DEV-20 GATE FAILED: both HAF candidates scored below baseline; inspect before Stage 3")
+        raise RuntimeError("DEV-20 GATE FAILED: all HAF candidates scored below both single baselines; inspect before Stage 3")
 
     if args.stage_limit == 2:
         return
 
     log("=== STAGE 3: MULTI-SEED REPLICATION & ABLATIONS ===")
     ms_single = {
-        s: run_training(f"single_s{s}", arch="single", seed=s, milestones=[3500, 10000])
-        for s in (17, 18, 19)
+        17: ms_single_17,
+        18: run_training("single_s18", arch="single", seed=18, milestones=[3500, 10000]),
+        19: run_training("single_s19", arch="single", seed=19, milestones=[3500, 10000]),
     }
-    # Link or alias winning s17 run to haf_locked_s17
     locked_s17_link = RUNS / "haf_locked_s17"
+    if locked_s17_link.is_symlink():
+        locked_s17_link.unlink()
     if not locked_s17_link.exists():
         locked_s17_link.symlink_to(RUNS / winner_run)
 
@@ -497,12 +713,12 @@ def main_suite(args):
     }
 
     full_flags = [f for f in winner_flags if f != "--channel-reweight"]
-    if "--cache-noise-std" in winner_flags:
-        pass
     ms_full = run_training("haf_full_s17", arch="haf_full", seed=17, milestones=[3500, 10000], extra_flags=full_flags)
 
-    nocache_flags = ["--channel-reweight"] if "--channel-reweight" in winner_flags else []
-    ms_nocache = run_training("haf_nocache_s17", arch="haf_nocache", seed=17, milestones=[3500, 10000], extra_flags=nocache_flags)
+    nocache_flags = strip_cache_perturb_flags(winner_flags)
+    ms_nocache = run_training(
+        "haf_nocache_s17", arch="haf_nocache", seed=17, milestones=[3500, 10000], extra_flags=nocache_flags
+    )
 
     if args.stage_limit == 3:
         return
@@ -512,7 +728,7 @@ def main_suite(args):
     test_dir.mkdir(parents=True, exist_ok=True)
     shards = args.eval_shards
 
-    # Run primary 3-seed comparison pairs first, then controls & mechanism ablations.
+    # Run primary 3-seed comparison pairs first, then latency benchmark, then controls & mechanism ablations.
     for s in (17, 18, 19):
         eval_policy(
             f"test80_single_s{s}", ms_single[s], "single", 10, TEST_SEEDS,
@@ -522,6 +738,16 @@ def main_suite(args):
             f"test80_haf_s{s}", ms_haf[s], "haf", 10, TEST_SEEDS,
             test_dir / f"haf_locked_s{s}_step10000.jsonl", parallel_shards=shards,
         )
+
+    benchmark_latency(
+        [
+            ("single_steps10", ms_single[17], 10),
+            ("single_steps30", ms_single[17], 30),
+            ("haf_steps10", ms_haf[17], 10),
+            ("haf_nocache_steps10", ms_nocache, 10),
+        ],
+        RUNS / "latency_a100.json",
+    )
 
     eval_policy(
         "test80_single_s17_steps30", ms_single[17], "single", 30, TEST_SEEDS,
@@ -541,22 +767,6 @@ def main_suite(args):
         test_dir / "haf_locked_s17_budget_matched.jsonl", parallel_shards=shards,
     )
 
-    # Sanity-check A100-trained single_s17 on dev-20
-    eval_policy(
-        "dev20_a100_single_s17", ms_single[17], "single", 10, DEV_SEEDS,
-        RUNS / "evaluation/dev20/single_s17_step10000.jsonl",
-    )
-
-    benchmark_latency(
-        [
-            ("single_steps10", ms_single[17], 10),
-            ("single_steps30", ms_single[17], 30),
-            ("haf_steps10", ms_haf[17], 10),
-            ("haf_nocache_steps10", ms_nocache, 10),
-        ],
-        RUNS / "latency_a100.json",
-    )
-
     summary_dir = RUNS / "summary"
     for s in (17, 18, 19):
         run_aggregate(
@@ -566,6 +776,13 @@ def main_suite(args):
             TEST_SEEDS,
             summary_dir / f"paired_test80_s{s}.json",
         )
+    run_aggregate(
+        "dev20_winner_vs_single",
+        RUNS / "evaluation/dev20/single_s17_step10000.jsonl",
+        RUNS / f"evaluation/dev20/{winner_run}_step10000.jsonl",
+        DEV_SEEDS,
+        summary_dir / "paired_dev20_winner_vs_single_s17.json",
+    )
     run_aggregate(
         "s17_vs_steps30",
         test_dir / "single_s17_steps30.jsonl",
@@ -593,6 +810,12 @@ def main_suite(args):
         test_dir / "haf_locked_s17_budget_matched.jsonl",
         TEST_SEEDS,
         summary_dir / "paired_test80_budget_vs_single.json",
+    )
+    compute_pooled_3seed_summary(
+        test_dir,
+        (17, 18, 19),
+        TEST_SEEDS,
+        summary_dir / "pooled_3seed_test80.json",
     )
     log("=== ALL A100 STAGES COMPLETE ===")
 

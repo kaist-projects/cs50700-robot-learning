@@ -1,0 +1,42 @@
+{
+  "dev_seeds": [
+    251201,
+    251220
+  ],
+  "baseline_3090_steps10": {
+    "n": 20,
+    "successes": 14,
+    "success_rate": 0.7,
+    "shutter_presses": 16,
+    "mean_press_aim_deg": 2.070042388000534,
+    "mean_press_abs_roll_deg": 5.1430900151027
+  },
+  "baseline_3090_steps30": {
+    "n": 20,
+    "successes": 15,
+    "success_rate": 0.75,
+    "shutter_presses": 15,
+    "mean_press_aim_deg": 1.4669084511167276,
+    "mean_press_abs_roll_deg": 3.819779448344753
+  },
+  "haf_vanilla_s17": {
+    "n": 20,
+    "successes": 12,
+    "success_rate": 0.6,
+    "shutter_presses": 13,
+    "mean_press_aim_deg": 1.6251082678705424,
+    "mean_press_abs_roll_deg": 3.864917496034766
+  },
+  "haf_reg_s17": {
+    "n": 20,
+    "successes": 12,
+    "success_rate": 0.6,
+    "shutter_presses": 15,
+    "mean_press_aim_deg": 1.671398366910507,
+    "mean_press_abs_roll_deg": 5.239471120703256
+  },
+  "winner": "haf_vanilla",
+  "winner_run_name": "haf_vanilla_s17",
+  "winner_flags": [],
+  "gate_passed": false
+}

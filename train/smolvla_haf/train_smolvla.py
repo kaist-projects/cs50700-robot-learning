@@ -29,6 +29,7 @@ from torch.utils.data import DataLoader, Dataset
 
 from haf_smolvla import (
     ARCH_CHOICES,
+    CROSS_STAGE_ATTN_CHOICES,
     HAFSmolVLAPolicy,
     STAGE_LOSS_REDUCTION_CHOICES,
     TIME_SAMPLING_CHOICES,
@@ -528,7 +529,14 @@ def load_checkpoint_policy(checkpoint, device, base=None, backbone=None, num_ste
         run["image_size"],
     )
     if arch != "single":
-        policy = HAFSmolVLAPolicy.from_smolvla_policy(policy, arch=arch, init_seed=run.get("seed", 17))
+        haf_meta = run.get("haf", {})
+        policy = HAFSmolVLAPolicy.from_smolvla_policy(
+            policy,
+            arch=arch,
+            init_seed=run.get("seed", 17),
+            cross_stage_attn=haf_meta.get("cross_stage_attn", "full"),
+            stage_heads=bool(haf_meta.get("stage_heads", False)),
+        )
     read_checkpoint_weights(policy, checkpoint)
     if num_steps is not None:
         policy.config.num_steps = int(num_steps)
@@ -600,6 +608,8 @@ def parse_args():
     parser.add_argument("--channel-reweight", action="store_true")
     parser.add_argument("--cache-noise-std", type=float, default=0.0)
     parser.add_argument("--cache-dropout", type=float, default=0.0)
+    parser.add_argument("--cross-stage-attn", choices=CROSS_STAGE_ATTN_CHOICES, default="full")
+    parser.add_argument("--stage-heads", action="store_true")
     parser.add_argument("--milestones", type=int, nargs="*", default=[])
     parser.add_argument("--milestone-seconds", type=float, default=None)
     args = parser.parse_args()
@@ -699,6 +709,8 @@ def train_main(args):
             channel_reweight=args.channel_reweight,
             cache_noise_std=args.cache_noise_std,
             cache_dropout=args.cache_dropout,
+            cross_stage_attn=args.cross_stage_attn,
+            stage_heads=args.stage_heads,
         )
     latest = args.output / "latest.json"
     start = 0
@@ -721,7 +733,13 @@ def train_main(args):
 
     policy = load_base(args.base, args.backbone, train.image_shapes, args.horizon, args.image_size)
     if args.arch != "single":
-        policy = HAFSmolVLAPolicy.from_smolvla_policy(policy, arch=args.arch, init_seed=args.seed)
+        policy = HAFSmolVLAPolicy.from_smolvla_policy(
+            policy,
+            arch=args.arch,
+            init_seed=args.seed,
+            cross_stage_attn=args.cross_stage_attn,
+            stage_heads=args.stage_heads,
+        )
     if args.resume:
         read_checkpoint_weights(policy, checkpoint)
     policy.to(device).train()

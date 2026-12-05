@@ -14,9 +14,10 @@
 1. Profile `single` and `haf` at microbatches `4, 8, 16` (`--profile-warmup 5 --profile-steps 16`) on idle A100. Compute `T_BASE_A100` (10k single-stage optimizer wall-clock seconds).
 2. Run **30-Step Single-Stage Inference Control** (`step-00010000`, `--num-steps 30`) on `dev-20`.
 3. Train two Seed-17 HAF candidates for `10,000` steps (`milestones: 3500 5000 7500 10000` + `T_BASE_A100`):
-   - `haf_vanilla_s17`: `--arch haf` (clean teacher cache, `3:2:1` natural cumulative loss).
+   - `haf_vanilla_s17`: `--arch haf` (clean teacher cache, `3:2:1` natural cumulative loss, `--stage-loss-reduction mean`).
    - `haf_reg_s17`: `--arch haf --cache-noise-std 0.03 --cache-dropout 0.10 --channel-reweight` (cascaded conditioning regularization + `1:1:1` physical channel balance).
-4. Evaluate both on `dev-20` (`251201–251220`), lock the winning configuration (`dev20_selection.json`), and never tune on `test-80`.
+   - **Stage 2B SmolVLA-Adapted Fix (`haf_v2_s17`, and conditional `haf_v2_cnoise_s17`):** `--arch haf --stage-loss-reduction sum --cross-stage-attn causal --stage-heads` (plus optional `--cache-noise-std 0.015` if C1 does not already match/beat single). Stage 2A diagnostics showed both `haf_vanilla_s17` and `haf_reg_s17` scored `12/20` on `dev-20` vs `14/20` (`3090_steps10`) because non-causal cross-stage teacher caches exposed clamped episode-tail actions, `mean` stage reduction starved Stage-3 gripper supervision to `0.33x`, and a single shared `action_out_proj` + Layer-0-only `stage_emb` fought across odd VLM cross-attention layers up to Layer 15. Also train and evaluate A100 `single_s17` on `dev-20` as the same-hardware reference.
+4. Evaluate all `dev-20` candidates (`251201–251220`), lock the winning configuration (`dev20_selection.json`), and never tune on `test-80`.
 
 ## Phase 3: Multi-Seed Replication & Causal Mechanism Ablations (10,000 Steps Each)
 1. **Naive Single-Stage SmolVLA (3 seeds):** `single_s17`, `single_s18`, `single_s19` (`--arch single`).

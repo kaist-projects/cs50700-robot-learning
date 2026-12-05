@@ -37,7 +37,7 @@ PAIRED_DIR = ROOT / "runs/shutter/evaluation/paired-20"
 PYTHON = sys.executable
 
 
-def make_tiny_haf_policy(arch="haf", seed=17):
+def make_tiny_haf_policy(arch="haf", seed=17, cross_stage_attn="full", stage_heads=False):
     from lerobot.configs.types import FeatureType, PolicyFeature
     from lerobot.policies.smolvla.configuration_smolvla import SmolVLAConfig
     from lerobot.policies.smolvla.modeling_smolvla import SmolVLAPolicy
@@ -70,7 +70,13 @@ def make_tiny_haf_policy(arch="haf", seed=17):
     )
     torch.manual_seed(seed)
     base = SmolVLAPolicy(cfg)
-    return haf_mod.HAFSmolVLAPolicy.from_smolvla_policy(base, arch=arch, init_seed=seed)
+    return haf_mod.HAFSmolVLAPolicy.from_smolvla_policy(
+        base,
+        arch=arch,
+        init_seed=seed,
+        cross_stage_attn=cross_stage_attn,
+        stage_heads=stage_heads,
+    )
 
 
 def load_sample_batch(episode_id, frame, policy, norm, tail_mode="clamp"):
@@ -683,6 +689,187 @@ with Listener({str(sock_path)!r}, family="AF_UNIX", authkey=worker.AUTHKEY) as l
     }
 
 
+def test_9_causal_cross_stage_and_stage_heads():
+    print("[9/9] Causal cross-stage attention & stage-specific heads...")
+    manifest = json.loads(MANIFEST.read_text())
+    ep0 = manifest["train_episode_ids"][0]
+    norm = trainer.training_normalization(DATASET, manifest["train_episode_ids"][:4])
+    stats = norm.tensors(torch.device("cpu"))
+
+    base_haf = make_tiny_haf_policy("haf", seed=17, cross_stage_attn="full", stage_heads=False).eval()
+    v2_haf = make_tiny_haf_policy("haf", seed=17, cross_stage_attn="causal", stage_heads=True).eval()
+
+    base_train_params = sum(p.numel() for p in base_haf.parameters() if p.requires_grad)
+    v2_train_params = sum(p.numel() for p in v2_haf.parameters() if p.requires_grad)
+    expert_dim = v2_haf.model.vlm_with_expert.expert_hidden_size
+    num_vlm_layers = v2_haf.model.vlm_with_expert.num_vlm_layers
+    head_params = sum(p.numel() for p in v2_haf.model.action_out_proj.parameters())
+    expected_delta = 2 * head_params + num_vlm_layers * 3 * expert_dim
+    assert v2_train_params - base_train_params == expected_delta, (
+        f"Expected +{expected_delta} params, got +{v2_train_params - base_train_params}"
+    )
+    assert all(not p.requires_grad for p in v2_haf.model.action_out_proj.parameters())
+    assert all(p.requires_grad for head in v2_haf.model.stage_out_proj for p in head.parameters())
+    assert v2_haf.model.stage_layer_emb.requires_grad
+
+    # At init (stage_layer_emb=0, stage_out_proj copied from action_out_proj), causal vs full still shares Stage-0 output,
+    # and stage_heads=True vs stage_heads=False with full attn gives 0.0 diff.
+    full_heads = make_tiny_haf_policy("haf", seed=17, cross_stage_attn="full", stage_heads=True).eval()
+    batch, _ = load_sample_batch(ep0, 10, base_haf, norm, tail_mode="clamp")
+    b_no_act = {k: v for k, v in batch.items() if k not in (trainer.ACTION_KEY, "action_valid")}
+    fixed_noise = torch.randn((3, 1, 16, 32))
+    with torch.no_grad():
+        c_base = base_haf.predict_action_chunk(b_no_act, noise=fixed_noise)
+        c_heads = full_heads.predict_action_chunk(b_no_act, noise=fixed_noise)
+    init_heads_diff = float((c_base - c_heads).abs().max().item())
+    assert init_heads_diff == 0.0, f"stage_heads init parity failed: {init_heads_diff}"
+
+    # Verify causal cross-stage mask: Stage-1 h=2 depends on kv0[0..2] but NOT future kv0[3..15].
+    images, img_masks = v2_haf.prepare_images(batch)
+    state = v2_haf.prepare_state(batch)
+    lang_tokens = batch[trainer.TOKEN_KEY]
+    lang_masks = batch[trainer.TOKEN_MASK_KEY]
+    with torch.no_grad():
+        pref_masks, pref_kv = v2_haf.model.encode_prefix(images, img_masks, lang_tokens, lang_masks, state)
+        x0 = torch.randn((1, 16, 32))
+        t0 = torch.zeros((1,))
+        _, kv0 = v2_haf.model.forward_expert_with_caches(
+            v2_haf.model.embed_stage_suffix(x0, t0, 0), pref_masks, pref_kv, stage_idx=0, capture_action_kv=True
+        )
+        full_valid = torch.ones((1, 16), dtype=torch.bool)
+        emb1 = v2_haf.model.embed_stage_suffix(x0, t0, 1)
+        out1_ref, _ = v2_haf.model.forward_expert_with_caches(
+            emb1, pref_masks, pref_kv, stage_idx=1, action_kv_list=[kv0], action_valid_masks=[full_valid]
+        )
+        kv0_future_corrupt = {
+            l: {"key_states": v["key_states"].clone(), "value_states": v["value_states"].clone()}
+            for l, v in kv0.items()
+        }
+        for v in kv0_future_corrupt.values():
+            v["key_states"][:, 3:, :, :] += 5.0
+            v["value_states"][:, 3:, :, :] -= 5.0
+        out1_fut, _ = v2_haf.model.forward_expert_with_caches(
+            emb1,
+            pref_masks,
+            pref_kv,
+            stage_idx=1,
+            action_kv_list=[kv0_future_corrupt],
+            action_valid_masks=[full_valid],
+        )
+        future_leak_at_h2 = float((out1_ref[:, :3, :] - out1_fut[:, :3, :]).abs().max().item())
+        assert future_leak_at_h2 == 0.0, f"Future cross-stage leak at h<=2: {future_leak_at_h2}"
+
+        kv0_past_corrupt = {
+            l: {"key_states": v["key_states"].clone(), "value_states": v["value_states"].clone()}
+            for l, v in kv0.items()
+        }
+        for v in kv0_past_corrupt.values():
+            v["key_states"][:, :3, :, :] += 5.0
+            v["value_states"][:, :3, :, :] -= 5.0
+        out1_past, _ = v2_haf.model.forward_expert_with_caches(
+            emb1,
+            pref_masks,
+            pref_kv,
+            stage_idx=1,
+            action_kv_list=[kv0_past_corrupt],
+            action_valid_masks=[full_valid],
+        )
+        past_effect_at_h2 = float((out1_ref[:, :3, :] - out1_past[:, :3, :]).abs().max().item())
+        assert past_effect_at_h2 > 1e-3, f"Causal past keys did not affect Stage 1: {past_effect_at_h2}"
+
+    # Verify episode-tail invariance WITHOUT cache_mask_padded (tail_mode="clamp") on forward AND backward grads.
+    ds = trainer.ShutterDataset(DATASET, [ep0], horizon=16)
+    tail_raw = ds[len(ds) - 5]
+    tail_batched = {k: (v.unsqueeze(0) if torch.is_tensor(v) else v) for k, v in tail_raw.items()}
+    tokens = trainer.tokenize(v2_haf, manifest["task_prompt"], torch.device("cpu"))
+    b_tail = trainer.prepare_batch(tail_batched, stats, tokens, torch.device("cpu"), tail_mode="clamp")
+    b_corrupt = {k: (v.clone() if torch.is_tensor(v) else v) for k, v in b_tail.items()}
+    b_corrupt[trainer.ACTION_KEY][0, 5:, :] = 999.0
+
+    fixed_t = torch.tensor([[0.25], [0.55], [0.85]], dtype=torch.float32)
+    trainable = [(n, p) for n, p in v2_haf.named_parameters() if p.requires_grad]
+
+    v2_haf.train()
+    v2_haf.zero_grad(set_to_none=True)
+    n_a, d_a, _ = v2_haf.model.compute_haf_loss(
+        *v2_haf.prepare_images(b_tail),
+        b_tail[trainer.TOKEN_KEY],
+        b_tail[trainer.TOKEN_MASK_KEY],
+        v2_haf.prepare_state(b_tail),
+        v2_haf.prepare_action(b_tail),
+        b_tail["action_valid"],
+        noise=fixed_noise,
+        time=fixed_t,
+        stage_loss_reduction="sum",
+        cache_mask_padded=False,
+        training=False,
+    )
+    (n_a / d_a).backward()
+    grads_a = {n: p.grad.detach().clone() for n, p in trainable}
+
+    v2_haf.zero_grad(set_to_none=True)
+    n_b, d_b, _ = v2_haf.model.compute_haf_loss(
+        *v2_haf.prepare_images(b_corrupt),
+        b_corrupt[trainer.TOKEN_KEY],
+        b_corrupt[trainer.TOKEN_MASK_KEY],
+        v2_haf.prepare_state(b_corrupt),
+        v2_haf.prepare_action(b_corrupt),
+        b_corrupt["action_valid"],
+        noise=fixed_noise,
+        time=fixed_t,
+        stage_loss_reduction="sum",
+        cache_mask_padded=False,
+        training=False,
+    )
+    (n_b / d_b).backward()
+    grads_b = {n: p.grad.detach().clone() for n, p in trainable}
+
+    tail_loss_diff = float((n_a - n_b).abs().item())
+    tail_grad_diff = max(float((grads_a[n] - grads_b[n]).abs().max().item()) for n, _ in trainable)
+    assert tail_loss_diff == 0.0 and tail_grad_diff == 0.0, (
+        f"Causal cross-stage tail leakage: loss_diff={tail_loss_diff}, grad_diff={tail_grad_diff}"
+    )
+
+    # Verify Stage-0-only output loss isolates stage_out_proj[0] gradient from stage_out_proj[1..2].
+    v2_haf.zero_grad(set_to_none=True)
+    s0_emb = v2_haf.model.embed_stage_suffix(x0, t0, 0)
+    s0_hid, _ = v2_haf.model.forward_expert_with_caches(s0_emb, pref_masks, pref_kv, stage_idx=0)
+    v2_haf.model.project_stage_output(s0_hid, 0).pow(2).mean().backward()
+    assert float(v2_haf.model.stage_out_proj[0].weight.grad.abs().max().item()) > 0.0
+    assert v2_haf.model.stage_out_proj[1].weight.grad is None
+    assert v2_haf.model.stage_out_proj[2].weight.grad is None
+
+    # Save & restore milestone checkpoint with cross_stage_attn="causal", stage_heads=True.
+    with tempfile.TemporaryDirectory(prefix="haf_v2_dryrun_") as tmp:
+        tmp_dir = Path(tmp)
+        run_meta = {
+            "seed": 17,
+            "arch": "haf",
+            "haf": haf_mod.metadata_for_arch(
+                "haf",
+                num_steps=3,
+                stage_loss_reduction="sum",
+                cross_stage_attn="causal",
+                stage_heads=True,
+            ),
+        }
+        ms_dir = trainer.save_milestone_weights(tmp_dir, v2_haf, 10, run_meta, best_val=float((n_a / d_a).item()))
+        v2_restored = make_tiny_haf_policy("haf", seed=99, cross_stage_attn="causal", stage_heads=True).eval()
+        trainer.read_checkpoint_weights(v2_restored, ms_dir)
+        for p1, p2 in zip(v2_haf.parameters(), v2_restored.parameters(), strict=True):
+            if p1.requires_grad:
+                assert torch.equal(p1, p2)
+
+    return {
+        "added_trainable_params": expected_delta,
+        "init_stage_heads_diff": init_heads_diff,
+        "future_leak_at_h2": future_leak_at_h2,
+        "past_effect_at_h2": past_effect_at_h2,
+        "causal_clamp_tail_loss_diff": tail_loss_diff,
+        "causal_clamp_tail_grad_diff": tail_grad_diff,
+    }
+
+
 def main():
     started = time.perf_counter()
     results = {
@@ -695,6 +882,7 @@ def main():
         "test_6_episode_tail_and_deploy": test_6_episode_tail_and_label_independence(),
         "test_7_training_batches": test_7_training_batches_accumulation_equivalence(),
         "test_8_overfit_worker_agg": test_8_overfit_resume_milestone_worker_and_aggregator(),
+        "test_9_causal_cross_stage_and_stage_heads": test_9_causal_cross_stage_and_stage_heads(),
         "elapsed_seconds": time.perf_counter() - started,
         "status": "all_passed",
     }

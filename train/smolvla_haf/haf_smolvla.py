@@ -25,6 +25,7 @@ MAX_ACTION_DIM = 32
 NUM_STAGES = 3
 
 ARCH_CHOICES = ("single", "haf", "haf_full", "haf_nocache")
+CROSS_STAGE_ATTN_CHOICES = ("full", "causal")
 TIME_SAMPLING_CHOICES = ("independent", "shared")
 STAGE_LOSS_REDUCTION_CHOICES = ("mean", "sum")
 
@@ -97,15 +98,24 @@ class HAFVLAFlowMatching(VLAFlowMatching):
         *,
         arch: str = "haf",
         init_seed: int = 17,
+        cross_stage_attn: str = "full",
+        stage_heads: bool = False,
         rtc_processor=None,
         _skip_base_init: bool = False,
     ):
         if _skip_base_init:
             nn.Module.__init__(self)
             return
+        if cross_stage_attn not in CROSS_STAGE_ATTN_CHOICES:
+            raise ValueError(f"Unsupported cross_stage_attn={cross_stage_attn!r}")
         super().__init__(config, rtc_processor=rtc_processor)
         self.haf_arch = arch
         self.use_stage_cache = use_stage_cache_for_arch(arch)
+        self.cross_stage_attn = cross_stage_attn
+        self.stage_heads = bool(stage_heads)
+        self._configure_stage_modules(init_seed=init_seed)
+
+    def _configure_stage_modules(self, *, init_seed: int) -> None:
         expert_dim = self.vlm_with_expert.expert_hidden_size
         self.stage_emb = nn.Embedding(NUM_STAGES, expert_dim)
         gen = torch.Generator(device="cpu").manual_seed(int(init_seed))
@@ -113,11 +123,29 @@ class HAFVLAFlowMatching(VLAFlowMatching):
             self.stage_emb.weight.copy_(
                 0.01 * torch.randn(self.stage_emb.weight.shape, generator=gen, dtype=torch.float32)
             )
+        self.stage_emb.weight.requires_grad = True
         self.register_buffer(
             "stage_masks",
-            build_stage_masks(arch, self.config.max_action_dim),
+            build_stage_masks(self.haf_arch, self.config.max_action_dim),
             persistent=False,
         )
+        if self.stage_heads:
+            for p in self.action_out_proj.parameters():
+                p.requires_grad = False
+            self.stage_out_proj = nn.ModuleList([copy.deepcopy(self.action_out_proj) for _ in range(NUM_STAGES)])
+            for head in self.stage_out_proj:
+                for p in head.parameters():
+                    p.requires_grad = True
+            self.stage_layer_emb = nn.Parameter(
+                torch.zeros((self.vlm_with_expert.num_vlm_layers, NUM_STAGES, expert_dim), dtype=torch.float32)
+            )
+            self.stage_layer_emb.requires_grad = True
+
+    def project_stage_output(self, suffix_out: Tensor, stage_idx: int) -> Tensor:
+        out_f32 = suffix_out.to(dtype=torch.float32)
+        if self.stage_heads:
+            return self.stage_out_proj[stage_idx](out_f32)
+        return self.action_out_proj(out_f32)
 
     @classmethod
     def from_vla_flow_matching(
@@ -126,11 +154,22 @@ class HAFVLAFlowMatching(VLAFlowMatching):
         *,
         arch: str = "haf",
         init_seed: int = 17,
+        cross_stage_attn: str = "full",
+        stage_heads: bool = False,
     ) -> HAFVLAFlowMatching:
         """Upgrade a strictly loaded VLAFlowMatching module in-place without reallocating VLM weights."""
         if arch not in STAGE_ACTIVE_INDICES:
             raise ValueError(f"Unsupported HAF architecture {arch!r}")
-        haf_model = cls(base_model.config, arch=arch, init_seed=init_seed, _skip_base_init=True)
+        if cross_stage_attn not in CROSS_STAGE_ATTN_CHOICES:
+            raise ValueError(f"Unsupported cross_stage_attn={cross_stage_attn!r}")
+        haf_model = cls(
+            base_model.config,
+            arch=arch,
+            init_seed=init_seed,
+            cross_stage_attn=cross_stage_attn,
+            stage_heads=stage_heads,
+            _skip_base_init=True,
+        )
         nn.Module.__init__(haf_model)
         haf_model.config = base_model.config
         haf_model.vlm_with_expert = base_model.vlm_with_expert
@@ -148,21 +187,10 @@ class HAFVLAFlowMatching(VLAFlowMatching):
         haf_model.rtc_processor = base_model.rtc_processor
         haf_model.haf_arch = arch
         haf_model.use_stage_cache = use_stage_cache_for_arch(arch)
-
-        expert_dim = haf_model.vlm_with_expert.expert_hidden_size
-        haf_model.stage_emb = nn.Embedding(NUM_STAGES, expert_dim)
-        gen = torch.Generator(device="cpu").manual_seed(int(init_seed))
-        with torch.no_grad():
-            haf_model.stage_emb.weight.copy_(
-                0.01 * torch.randn(haf_model.stage_emb.weight.shape, generator=gen, dtype=torch.float32)
-            )
-        haf_model.register_buffer(
-            "stage_masks",
-            build_stage_masks(arch, haf_model.config.max_action_dim),
-            persistent=False,
-        )
+        haf_model.cross_stage_attn = cross_stage_attn
+        haf_model.stage_heads = bool(stage_heads)
         haf_model.set_requires_grad()
-        haf_model.stage_emb.weight.requires_grad = True
+        haf_model._configure_stage_modules(init_seed=init_seed)
         return haf_model
 
     def is_self_attn_layer(self, layer_idx: int) -> bool:
@@ -252,7 +280,11 @@ class HAFVLAFlowMatching(VLAFlowMatching):
         prefix_2d = prefix_pad_masks[:, None, :].expand(batch_size, horizon, prefix_len)
         key_mask_parts = [prefix_2d]
         for prev_mask in action_valid_masks:
-            key_mask_parts.append(prev_mask[:, None, :] & current_valid_mask[:, :, None])
+            if self.cross_stage_attn == "causal":
+                prev_2d = suffix_att_2d & prev_mask[:, None, :]
+            else:
+                prev_2d = prev_mask[:, None, :] & current_valid_mask[:, :, None]
+            key_mask_parts.append(prev_2d)
         key_mask_parts.append(suffix_att_2d)
         full_self_att_mask = torch.cat(key_mask_parts, dim=2)
 
@@ -274,6 +306,11 @@ class HAFVLAFlowMatching(VLAFlowMatching):
             expert_layer = model_layers[1][layer_idx]
             if expert_layer is None:
                 continue
+            if self.stage_heads:
+                layer_stage = self.stage_layer_emb[layer_idx, stage_idx].to(
+                    dtype=hidden_states.dtype, device=device
+                )
+                hidden_states = hidden_states + layer_stage[None, None, :]
 
             if self.is_self_attn_layer(layer_idx):
                 normed = expert_layer.input_layernorm(hidden_states)
@@ -441,7 +478,7 @@ class HAFVLAFlowMatching(VLAFlowMatching):
                 current_valid_mask=stage_valid_mask,
                 capture_action_kv=False,
             )
-            v_s = self.action_out_proj(suffix_out.to(dtype=torch.float32))
+            v_s = self.project_stage_output(suffix_out, stage_idx)
             sq_err = F.mse_loss(v_s[..., :ACTION_DIM], u_s[..., :ACTION_DIM].to(dtype=torch.float32), reduction="none")
             weighted_sq_err = sq_err * channel_weights[stage_idx][None, None, :]
             stage_num = (weighted_sq_err * valid_3d).sum()
@@ -522,7 +559,7 @@ class HAFVLAFlowMatching(VLAFlowMatching):
             current_valid_mask=None,
             capture_action_kv=False,
         )
-        return self.action_out_proj(suffix_out.to(dtype=torch.float32))
+        return self.project_stage_output(suffix_out, stage_idx)
 
     def sample_actions(
         self,
@@ -614,11 +651,17 @@ class HAFSmolVLAPolicy(SmolVLAPolicy):
         *,
         arch: str = "haf",
         init_seed: int = 17,
+        cross_stage_attn: str = "full",
+        stage_heads: bool = False,
     ) -> HAFSmolVLAPolicy:
         policy = copy.copy(base_policy)
         policy.__class__ = cls
         policy.model = HAFVLAFlowMatching.from_vla_flow_matching(
-            base_policy.model, arch=arch, init_seed=init_seed
+            base_policy.model,
+            arch=arch,
+            init_seed=init_seed,
+            cross_stage_attn=cross_stage_attn,
+            stage_heads=stage_heads,
         )
         return policy
 
@@ -665,6 +708,8 @@ def metadata_for_arch(
     channel_reweight: bool = False,
     cache_noise_std: float = 0.0,
     cache_dropout: float = 0.0,
+    cross_stage_attn: str = "full",
+    stage_heads: bool = False,
 ) -> dict[str, Any]:
     """Return structured checkpoint metadata describing architecture, masks, time, and solver."""
     if arch == "single":
@@ -678,6 +723,8 @@ def metadata_for_arch(
         "arch": arch,
         "num_stages": NUM_STAGES,
         "use_stage_cache": use_stage_cache_for_arch(arch),
+        "cross_stage_attn": cross_stage_attn,
+        "stage_heads": bool(stage_heads),
         "stage_active_indices": [list(idxs) for idxs in STAGE_ACTIVE_INDICES[arch]],
         "new_stage_indices": [list(idxs) for idxs in NEW_STAGE_INDICES],
         "time_convention": "t=0_clean_t=1_noise",
