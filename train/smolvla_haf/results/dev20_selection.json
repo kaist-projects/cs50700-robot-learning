@@ -70,5 +70,5 @@
     "--cache-noise-std",
     "0.015"
   ],
-  "gate_passed": false
+  "gate_passed": true
 }
