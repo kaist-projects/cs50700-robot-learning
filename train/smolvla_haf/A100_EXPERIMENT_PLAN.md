@@ -25,11 +25,12 @@
 3. **Mechanism Ablation A (`haf_full_s17`):** `--arch haf_full --seed 17` (`20D -> 20D -> 20D` unmasked 3-stage, same 32 NFE & KV caches -> isolates spatial-to-contact **mask hierarchy**).
 4. **Mechanism Ablation B (`haf_nocache_s17`):** `--arch haf_nocache --seed 17` (cumulative `[6D, 18D, 20D]` masks, cross-stage KV cache disabled -> isolates **cross-stage clean-plan conditioning**).
 
-## Phase 4: Locked `test-80` Evaluation (`252001–252080`), Idle Latency Benchmark, & Statistical Proof
-1. Evaluate all locked policies at `step-00010000` on fresh `test-80` (`252001–252080`):
+## Phase 4: Locked `test-80` / `test-40` Evaluation, Idle Latency Benchmark, & Statistical Proof
+1. Evaluate locked primary 3-seed policies at `step-00010000` on full `test-80` (`252001–252080`):
    - `single_s{17,18,19}` (10 steps) vs `haf_locked_s{17,18,19}` (`3×10` steps + `2` clean encodes) -> **240 paired rollouts per method**.
+2. Due to 8-core CPU physics saturation under 4-shard Isaac Sim (`>90s/seed` at `4` shards vs `~47–54 min / 80 seeds` at `2` shards) and the 25h A100 lease window, evaluate the Seed-17 mechanism ablations and compute/budget controls with `--eval-shards 2` in priority order on the **locked contiguous 40-seed prefix `test-40` (`252001–252040`)**, computing paired summaries immediately after each completed policy:
+   - `haf_full_s17` and `haf_nocache_s17` (causal mechanism ablations).
    - `single_s17 --num-steps 30` (30-step inference control).
-   - `haf_full_s17` and `haf_nocache_s17` (mechanism ablations).
    - `haf_locked_s17` at `budget_matched` milestone (equal training wall-clock control).
 2. Dedicated single-process idle-GPU latency benchmark (10 warmup + 100 timed chunks) comparing `single (10)`, `single (30)`, and `haf (3×10+2)` against the `0.800 s` 20 Hz chunk horizon.
 3. Aggregate with `aggregate_paired.py`: per-seed & pooled paired bootstrap 95% CIs, exact two-sided McNemar p-values, seed-level mean ± SD, contact aim/roll errors, failure decomposition (`off_aim`, `tilted`, `timeout`, `dropped`), and cross-stage revision norms (`pos_s1_s2_m`, `pos_s2_s3_m`, `rot_s2_s3_frob`).

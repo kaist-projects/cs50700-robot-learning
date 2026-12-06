@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -29,6 +30,48 @@ RUNS = PROJECT / "runs_a100"
 
 DEV_SEEDS = list(range(251201, 251221))
 TEST_SEEDS = list(range(252001, 252081))
+TEST40_SEEDS = list(range(252001, 252041))
+
+
+def _kill_proc_group(proc: subprocess.Popen | None, grace: float = 8.0) -> None:
+    """Terminate a child process group cleanly, escalating to SIGKILL if needed."""
+    if proc is None or proc.poll() is not None:
+        return
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return
+    try:
+        proc.wait(timeout=grace)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        try:
+            proc.wait(timeout=5.0)
+        except subprocess.TimeoutExpired:
+            pass
+
+
+def slice_jsonl_seeds(src: Path, seeds: list[int], dst: Path) -> Path:
+    """Extract matched-seed rows from src into dst in exact seed order."""
+    seed_set = set(seeds)
+    by_seed = {}
+    for line in src.read_text().splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        s = int(row["seed"])
+        if s in seed_set:
+            by_seed[s] = line
+    kept_seeds = [s for s in seeds if s in by_seed]
+    assert kept_seeds == seeds, f"Missing seeds in {src}: {set(seeds) - set(kept_seeds)}"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(dst.name + ".tmp")
+    tmp.write_text("\n".join(by_seed[s] for s in seeds) + "\n")
+    tmp.replace(dst)
+    return dst
 
 
 def log(msg: str):
@@ -213,10 +256,18 @@ def eval_shard(
         sim_env["ISAAC_SIM_SETUP"] = str(shard_setup)
         sim_env["ISAAC_SHARD_HOME"] = str(shard_home)
 
-    sim_timeout = max(600, 90 * len(seeds))
+    sim_timeout = max(1200, 150 * len(seeds))
     log(f"START worker+eval ({expected_arch}, steps={num_steps}, n_seeds={len(seeds)}) -> {out_jsonl.name}")
+    sproc = None
     with worker_log.open("w", buffering=1) as wf, sim_log.open("w", buffering=1) as sf:
-        wproc = subprocess.Popen(worker_cmd, env=env, stdin=subprocess.DEVNULL, stdout=wf, stderr=subprocess.STDOUT)
+        wproc = subprocess.Popen(
+            worker_cmd,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=wf,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
         try:
             deadline = time.monotonic() + 90.0
             while not sock_path.exists():
@@ -225,23 +276,20 @@ def eval_shard(
                 if time.monotonic() > deadline:
                     raise TimeoutError(f"Worker socket timed out: {sock_path}")
                 time.sleep(0.5)
-            sres = subprocess.run(
+            sproc = subprocess.Popen(
                 sim_cmd,
                 env=sim_env,
                 stdin=subprocess.DEVNULL,
                 stdout=sf,
                 stderr=subprocess.STDOUT,
-                timeout=sim_timeout,
+                start_new_session=True,
             )
-            if sres.returncode != 0:
-                raise RuntimeError(f"eval_sim failed (rc={sres.returncode}); see {sim_log}")
+            rc = sproc.wait(timeout=sim_timeout)
+            if rc != 0:
+                raise RuntimeError(f"eval_sim failed (rc={rc}); see {sim_log}")
         finally:
-            if wproc.poll() is None:
-                wproc.terminate()
-                try:
-                    wproc.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    wproc.kill()
+            _kill_proc_group(sproc)
+            _kill_proc_group(wproc)
             if sock_path.exists():
                 sock_path.unlink()
 
@@ -291,7 +339,7 @@ def eval_policy(
                     "--sock", f"/tmp/a100_{label}_s{idx}.sock",
                     "--seeds", *[str(s) for s in sub_seeds],
                 ]
-                procs.append(subprocess.Popen(cmd, stdin=subprocess.DEVNULL))
+                procs.append(subprocess.Popen(cmd, stdin=subprocess.DEVNULL, start_new_session=True))
             for p in procs:
                 if p.wait() != 0:
                     raise RuntimeError(f"Shard eval failed for {label}")
@@ -302,12 +350,7 @@ def eval_policy(
             return [json.loads(l) for l in out_jsonl.read_text().splitlines() if l.strip()]
         except Exception as exc:
             for p in procs:
-                if p.poll() is None:
-                    p.terminate()
-                    try:
-                        p.wait(timeout=10)
-                    except subprocess.TimeoutExpired:
-                        p.kill()
+                _kill_proc_group(p)
             for sf in shard_files:
                 sf.unlink(missing_ok=True)
             if parallel_shards > 2:
@@ -803,24 +846,7 @@ def main_suite(args):
         RUNS / "latency_a100.json",
     )
 
-    eval_policy(
-        "test80_single_s17_steps30", ms_single[17], "single", 30, TEST_SEEDS,
-        test_dir / "single_s17_steps30.jsonl", parallel_shards=shards,
-    )
-    eval_policy(
-        "test80_haf_full_s17", ms_full, "haf_full", 10, TEST_SEEDS,
-        test_dir / "haf_full_s17_step10000.jsonl", parallel_shards=shards,
-    )
-    eval_policy(
-        "test80_haf_nocache_s17", ms_nocache, "haf_nocache", 10, TEST_SEEDS,
-        test_dir / "haf_nocache_s17_step10000.jsonl", parallel_shards=shards,
-    )
-    ms_budget = find_budget_milestone(winner_run)
-    eval_policy(
-        "test80_haf_s17_budget", ms_budget, "haf", 10, TEST_SEEDS,
-        test_dir / "haf_locked_s17_budget_matched.jsonl", parallel_shards=shards,
-    )
-
+    # Materialize primary 3-seed test-80 and dev-20 summaries immediately before running Seed-17 test-40 controls/ablations.
     summary_dir = RUNS / "summary"
     for s in (17, 18, 19):
         run_aggregate(
@@ -837,39 +863,94 @@ def main_suite(args):
         DEV_SEEDS,
         summary_dir / "paired_dev20_winner_vs_single_s17.json",
     )
-    run_aggregate(
-        "s17_vs_steps30",
-        test_dir / "single_s17_steps30.jsonl",
-        test_dir / "haf_locked_s17_step10000.jsonl",
-        TEST_SEEDS,
-        summary_dir / "paired_test80_haf_vs_single30.json",
-    )
-    run_aggregate(
-        "s17_vs_full",
-        test_dir / "haf_full_s17_step10000.jsonl",
-        test_dir / "haf_locked_s17_step10000.jsonl",
-        TEST_SEEDS,
-        summary_dir / "paired_test80_haf_vs_full.json",
-    )
-    run_aggregate(
-        "s17_vs_nocache",
-        test_dir / "haf_nocache_s17_step10000.jsonl",
-        test_dir / "haf_locked_s17_step10000.jsonl",
-        TEST_SEEDS,
-        summary_dir / "paired_test80_haf_vs_nocache.json",
-    )
-    run_aggregate(
-        "s17_budget_vs_single",
-        test_dir / "single_s17_step10000.jsonl",
-        test_dir / "haf_locked_s17_budget_matched.jsonl",
-        TEST_SEEDS,
-        summary_dir / "paired_test80_budget_vs_single.json",
-    )
     compute_pooled_3seed_summary(
         test_dir,
         (17, 18, 19),
         TEST_SEEDS,
         summary_dir / "pooled_3seed_test80.json",
+    )
+
+    test40_dir = RUNS / "evaluation/test40"
+    test40_dir.mkdir(parents=True, exist_ok=True)
+    s17_single_40 = slice_jsonl_seeds(
+        test_dir / "single_s17_step10000.jsonl",
+        TEST40_SEEDS,
+        test40_dir / "single_s17_step10000.jsonl",
+    )
+    s17_haf_40 = slice_jsonl_seeds(
+        test_dir / "haf_locked_s17_step10000.jsonl",
+        TEST40_SEEDS,
+        test40_dir / "haf_locked_s17_step10000.jsonl",
+    )
+    run_aggregate(
+        "s17_reference_test40",
+        s17_single_40,
+        s17_haf_40,
+        TEST40_SEEDS,
+        summary_dir / "paired_test40_s17_reference.json",
+    )
+
+    eval_policy(
+        "test40_haf_full_s17", ms_full, "haf_full", 10, TEST40_SEEDS,
+        test40_dir / "haf_full_s17_step10000.jsonl", parallel_shards=shards,
+    )
+    run_aggregate(
+        "s17_vs_full_test40",
+        test40_dir / "haf_full_s17_step10000.jsonl",
+        s17_haf_40,
+        TEST40_SEEDS,
+        summary_dir / "paired_test40_haf_vs_full.json",
+    )
+
+    eval_policy(
+        "test40_haf_nocache_s17", ms_nocache, "haf_nocache", 10, TEST40_SEEDS,
+        test40_dir / "haf_nocache_s17_step10000.jsonl", parallel_shards=shards,
+    )
+    run_aggregate(
+        "s17_vs_nocache_test40",
+        test40_dir / "haf_nocache_s17_step10000.jsonl",
+        s17_haf_40,
+        TEST40_SEEDS,
+        summary_dir / "paired_test40_haf_vs_nocache.json",
+    )
+
+    eval_policy(
+        "test40_single_s17_steps30", ms_single[17], "single", 30, TEST40_SEEDS,
+        test40_dir / "single_s17_steps30.jsonl", parallel_shards=shards,
+    )
+    run_aggregate(
+        "s17_vs_steps30_test40",
+        test40_dir / "single_s17_steps30.jsonl",
+        s17_haf_40,
+        TEST40_SEEDS,
+        summary_dir / "paired_test40_haf_vs_single30.json",
+    )
+    run_aggregate(
+        "single10_vs_steps30_test40",
+        s17_single_40,
+        test40_dir / "single_s17_steps30.jsonl",
+        TEST40_SEEDS,
+        summary_dir / "paired_test40_single10_vs_single30.json",
+    )
+
+    ms_budget = find_budget_milestone(winner_run)
+    eval_policy(
+        "test40_haf_s17_budget", ms_budget, "haf", 10, TEST40_SEEDS,
+        test40_dir / "haf_locked_s17_budget_matched.jsonl", parallel_shards=shards,
+    )
+    run_aggregate(
+        "s17_budget_vs_single_test40",
+        s17_single_40,
+        test40_dir / "haf_locked_s17_budget_matched.jsonl",
+        TEST40_SEEDS,
+        summary_dir / "paired_test40_budget_vs_single.json",
+    )
+    run_aggregate(
+        "s17_budget_vs_haf10k_test40",
+        test40_dir / "haf_locked_s17_budget_matched.jsonl",
+        s17_haf_40,
+        TEST40_SEEDS,
+        summary_dir / "paired_test40_budget_vs_haf10k.json",
     )
     log("=== ALL A100 STAGES COMPLETE ===")
 
@@ -889,6 +970,7 @@ def main():
     parser.add_argument("--seeds", type=int, nargs="+")
     args = parser.parse_args()
     if args._shard:
+        signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(143))
         eval_shard(
             args.ckpt,
             args.ckpt_step,
