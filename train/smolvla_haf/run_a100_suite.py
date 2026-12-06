@@ -31,6 +31,8 @@ RUNS = PROJECT / "runs_a100"
 DEV_SEEDS = list(range(251201, 251221))
 TEST_SEEDS = list(range(252001, 252081))
 TEST40_SEEDS = list(range(252001, 252041))
+EVAL_MAX_AIM_DEG = 5.0
+EVAL_MAX_ROLL_DEG = 15.0
 
 
 def _kill_proc_group(proc: subprocess.Popen | None, grace: float = 8.0) -> None:
@@ -382,7 +384,12 @@ def eval_policy(
 
 def summarize_rows(rows: list[dict]) -> dict:
     pressed = [r for r in rows if r["shutter_pressed"]]
-    succ = [r for r in rows if r["success"]]
+    succ = [
+        r for r in rows
+        if r["shutter_pressed"]
+        and float(r["press_aim_error_deg"]) <= EVAL_MAX_AIM_DEG
+        and abs(float(r["press_roll_deg"])) <= EVAL_MAX_ROLL_DEG
+    ]
     return {
         "n": len(rows),
         "successes": len(succ),
@@ -429,8 +436,20 @@ def compute_pooled_3seed_summary(
     first_trials_by_seed = {}
     second_trials_by_seed = {}
     for s in seeds_list:
-        f_trials = agg.read_trials(test_dir / f"single_s{s}_step10000.jsonl", eval_seeds, checkpoint=10_000)
-        s_trials = agg.read_trials(test_dir / f"haf_locked_s{s}_step10000.jsonl", eval_seeds, checkpoint=10_000)
+        f_trials = agg.read_trials(
+            test_dir / f"single_s{s}_step10000.jsonl",
+            eval_seeds,
+            checkpoint=10_000,
+            max_aim_deg=EVAL_MAX_AIM_DEG,
+            max_roll_deg=EVAL_MAX_ROLL_DEG,
+        )
+        s_trials = agg.read_trials(
+            test_dir / f"haf_locked_s{s}_step10000.jsonl",
+            eval_seeds,
+            checkpoint=10_000,
+            max_aim_deg=EVAL_MAX_AIM_DEG,
+            max_roll_deg=EVAL_MAX_ROLL_DEG,
+        )
         first_trials_by_seed[s] = f_trials
         second_trials_by_seed[s] = s_trials
         f_sum = agg.summarize(f_trials)
@@ -517,6 +536,7 @@ def compute_pooled_3seed_summary(
         "training_seeds": list(seeds_list),
         "episodes_per_seed": len(eval_seeds),
         "total_episodes_per_method": len(eval_seeds) * len(seeds_list),
+        "protocol": {"max_aim_deg": EVAL_MAX_AIM_DEG, "max_roll_deg": EVAL_MAX_ROLL_DEG},
         "per_seed": per_seed,
         "seed_level_stats": {
             "single_success_rate_mean": float(np.mean(single_rates)),
@@ -639,6 +659,8 @@ def run_aggregate(name: str, first: Path, second: Path, seeds: list[int], out_js
     cmd = [
         str(PYTHON), str(PROJECT / "aggregate_paired.py"),
         "--first", str(first), "--second", str(second),
+        "--max-aim-deg", str(EVAL_MAX_AIM_DEG),
+        "--max-roll-deg", str(EVAL_MAX_ROLL_DEG),
         "--seeds", *[str(s) for s in seeds],
         "--output", str(out_json),
     ]

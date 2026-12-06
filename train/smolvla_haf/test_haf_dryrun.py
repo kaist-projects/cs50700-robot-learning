@@ -679,6 +679,24 @@ with Listener({str(sock_path)!r}, family="AF_UNIX", authkey=worker.AUTHKEY) as l
         assert same_step_summary["variant_order"] == ["single-steps10-step10000", "haf-steps10-step10000"]
         assert "stage_revisions" in same_step_summary["second"]
 
+        rescore_out = tmp_dir / "same_step_roll15.json"
+        subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "aggregate_paired.py"),
+                "--first", str(var_a),
+                "--second", str(var_b),
+                "--first-checkpoint", "10000",
+                "--second-checkpoint", "10000",
+                "--max-roll-deg", "15.0",
+                "--seeds", *[str(r["seed"]) for r in rows[:4]],
+                "--output", str(rescore_out),
+            ],
+            check=True,
+        )
+        rescore_summary = json.loads(rescore_out.read_text())
+        assert rescore_summary["protocol"]["max_roll_deg"] == 15.0
+
     return {
         "overfit_loss_start": losses[0],
         "overfit_loss_end": losses[-1],

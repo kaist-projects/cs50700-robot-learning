@@ -25,7 +25,31 @@ def numeric_summary(values):
     }
 
 
-def read_trials(path: Path, seeds: list[int], checkpoint: int | None = None, expected_variant: str | None = None):
+def rescore_trial(row: dict, max_aim_deg: float, max_roll_deg: float) -> dict:
+    """Re-evaluate press validity under explicit aim and roll limits."""
+    out = dict(row)
+    stages = dict(row["stage_first_step"])
+    out["stage_first_step"] = stages
+    out["max_aim_deg"] = float(max_aim_deg)
+    out["max_roll_deg"] = float(max_roll_deg)
+    if out.get("shutter_pressed"):
+        aim_ok = float(out["press_aim_error_deg"]) <= out["max_aim_deg"]
+        roll_ok = abs(float(out["press_roll_deg"])) <= out["max_roll_deg"]
+        outcome = ("success" if roll_ok else "tilted") if aim_ok else "off_aim"
+        out["outcome"] = outcome
+        out["success"] = outcome == "success"
+        stages["success"] = out["steps"] if out["success"] else None
+    return out
+
+
+def read_trials(
+    path: Path,
+    seeds: list[int],
+    checkpoint: int | None = None,
+    expected_variant: str | None = None,
+    max_aim_deg: float | None = None,
+    max_roll_deg: float | None = None,
+):
     trials = {}
     for line in path.read_text().splitlines():
         if not line.strip():
@@ -45,6 +69,13 @@ def read_trials(path: Path, seeds: list[int], checkpoint: int | None = None, exp
         if row["policy_seed"] != seed:
             raise ValueError(f"{path}: seed {seed} has mismatched policy noise seed")
         validate_outcome(row)
+        if max_aim_deg is not None or max_roll_deg is not None:
+            row = rescore_trial(
+                row,
+                float(row.get("max_aim_deg", 5.0)) if max_aim_deg is None else float(max_aim_deg),
+                float(row.get("max_roll_deg", 10.0)) if max_roll_deg is None else float(max_roll_deg),
+            )
+            validate_outcome(row)
         trials[seed] = row
     if set(trials) != set(seeds):
         raise ValueError(
@@ -73,8 +104,10 @@ def validate_outcome(row):
         and row["policy_requests"] == len(row["policy_request_round_trip_seconds"])
     )
     if pressed and valid:
-        aim_ok = row["press_aim_error_deg"] <= 5.0
-        roll_ok = abs(row["press_roll_deg"]) <= 10.0
+        aim_lim = float(row.get("max_aim_deg", 5.0))
+        roll_lim = float(row.get("max_roll_deg", 10.0))
+        aim_ok = row["press_aim_error_deg"] <= aim_lim
+        roll_ok = abs(row["press_roll_deg"]) <= roll_lim
         expected = ("success" if roll_ok else "tilted") if aim_ok else "off_aim"
         valid = (
             outcome == expected
@@ -201,13 +234,19 @@ def paired_outcomes(first, second, metric, seeds, bootstrap_resamples, bootstrap
 
 def aggregate(first, second, seeds, bootstrap_resamples=10_000, bootstrap_seed=20261205):
     planner = {
-        (row["max_steps"], row["action_steps"], round(row["sim_seconds"] / row["steps"], 9))
+        (
+            row["max_steps"],
+            row["action_steps"],
+            round(row["sim_seconds"] / row["steps"], 9),
+            float(row.get("max_aim_deg", 5.0)),
+            float(row.get("max_roll_deg", 10.0)),
+        )
         for trials in (first, second)
         for row in trials.values()
     }
     if len(planner) != 1:
         raise ValueError("Evaluation protocol changed between trials")
-    max_steps, action_steps, seconds_per_step = planner.pop()
+    max_steps, action_steps, seconds_per_step, max_aim_deg, max_roll_deg = planner.pop()
     for seed in seeds:
         left = first[seed]["initial_camera_pose_xyzw"]
         right = second[seed]["initial_camera_pose_xyzw"]
@@ -221,6 +260,8 @@ def aggregate(first, second, seeds, bootstrap_resamples=10_000, bootstrap_seed=2
             "max_steps": max_steps,
             "action_steps": action_steps,
             "seconds_per_step": seconds_per_step,
+            "max_aim_deg": max_aim_deg,
+            "max_roll_deg": max_roll_deg,
             "initial_pose_pair_tolerance": 1e-5,
         },
         "first": summarize(first),
@@ -251,12 +292,28 @@ def main():
     parser.add_argument("--seeds", type=int, nargs="+", required=True)
     parser.add_argument("--bootstrap-resamples", type=int, default=10_000)
     parser.add_argument("--bootstrap-seed", type=int, default=20261205)
+    parser.add_argument("--max-aim-deg", type=float, default=None)
+    parser.add_argument("--max-roll-deg", type=float, default=None)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if len(set(args.seeds)) != len(args.seeds):
         parser.error("Expected distinct seeds")
-    first = read_trials(args.first, args.seeds, args.first_checkpoint, args.first_variant)
-    second = read_trials(args.second, args.seeds, args.second_checkpoint, args.second_variant)
+    first = read_trials(
+        args.first,
+        args.seeds,
+        args.first_checkpoint,
+        args.first_variant,
+        args.max_aim_deg,
+        args.max_roll_deg,
+    )
+    second = read_trials(
+        args.second,
+        args.seeds,
+        args.second_checkpoint,
+        args.second_variant,
+        args.max_aim_deg,
+        args.max_roll_deg,
+    )
     result = aggregate(first, second, args.seeds, args.bootstrap_resamples, args.bootstrap_seed)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x") as output:

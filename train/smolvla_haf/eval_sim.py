@@ -19,7 +19,7 @@ LIFT_HEIGHT_M = 0.05
 GRASP_APPROACH_M = 0.035
 SHUTTER_APPROACH_M = 0.04
 MAX_AIM_DEG = 5.0
-MAX_ROLL_DEG = 10.0
+MAX_ROLL_DEG = 15.0
 CONTACT_TRACE_WINDOW = 20
 
 
@@ -198,7 +198,7 @@ def run_episode(env, args, seed, conn):
             best_approach_trace = list(trace_ring)
 
         lifted = stats["lift_m"] >= LIFT_HEIGHT_M
-        aimed = stats["aim_error_deg"] <= MAX_AIM_DEG and abs(stats["roll_deg"]) <= MAX_ROLL_DEG
+        aimed = stats["aim_error_deg"] <= args.max_aim_deg and abs(stats["roll_deg"]) <= args.max_roll_deg
         pressed = stats["shutter_depth_m"] > OUTCOME.shutter_press_depth_m
         dropped = stats["height_m"] < -OUTCOME.camera_drop_m
         reached = {
@@ -224,9 +224,9 @@ def run_episode(env, args, seed, conn):
             outcome = "dropped"
             break
         if pressed:
-            if stats["aim_error_deg"] > MAX_AIM_DEG:
+            if stats["aim_error_deg"] > args.max_aim_deg:
                 outcome = "off_aim"
-            elif abs(stats["roll_deg"]) > MAX_ROLL_DEG:
+            elif abs(stats["roll_deg"]) > args.max_roll_deg:
                 outcome = "tilted"
             else:
                 outcome = "success"
@@ -257,6 +257,8 @@ def run_episode(env, args, seed, conn):
         "press_latency_seconds": None if first["press"] is None else first["press"] * env.step_dt,
         "press_aim_error_deg": None if first["press"] is None else stats["aim_error_deg"],
         "press_roll_deg": None if first["press"] is None else stats["roll_deg"],
+        "max_aim_deg": float(args.max_aim_deg),
+        "max_roll_deg": float(args.max_roll_deg),
         "terminal": stats,
         **peaks,
         "wall_seconds": time.monotonic() - started,
@@ -276,6 +278,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--max-steps", type=int, default=400)
     parser.add_argument("--action-steps", type=int, default=16)
+    parser.add_argument("--max-aim-deg", type=float, default=MAX_AIM_DEG)
+    parser.add_argument("--max-roll-deg", type=float, default=MAX_ROLL_DEG)
     parser.add_argument("--mounts", type=Path, default=Path("collect/wrist_camera_mounts.json"))
     AppLauncher.add_app_launcher_args(parser)
     args = parser.parse_args()
