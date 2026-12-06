@@ -10,11 +10,16 @@ LOCAL_RUNS="$LOCAL_DIR/runs_a100/"
 mkdir -p "$LOCAL_RUNS"
 
 echo "[backup] Pulling milestone weights, logs, and evaluations from $REMOTE_HOST (excluding training.pt.gz)..."
-rsync -az --info=stats2 \
-  --exclude='training.pt.gz' \
-  --exclude='.step-*.tmp' \
-  --exclude='train/step-[0-9]*' \
-  "$REMOTE_HOST:$REMOTE_RUNS" "$LOCAL_RUNS"
+if ssh -o ConnectTimeout=5 "$REMOTE_HOST" true 2>/dev/null; then
+  rsync -az --info=stats2 \
+    --exclude='training.pt.gz' \
+    --exclude='.step-*.tmp' \
+    --exclude='train/step-[0-9]*' \
+    --exclude='*.shard*.jsonl' \
+    "$REMOTE_HOST:$REMOTE_RUNS" "$LOCAL_RUNS"
+else
+  echo "[backup] $REMOTE_HOST unreachable (lease expired); mirroring local $LOCAL_RUNS..."
+fi
 
 RESULTS_DIR="$REPO_DIR/train/smolvla_haf/results"
 mkdir -p "$RESULTS_DIR"
@@ -22,6 +27,7 @@ mkdir -p "$RESULTS_DIR"
 echo "[backup] Mirroring compact JSON/JSONL metrics and summaries into $RESULTS_DIR..."
 rsync -az --prune-empty-dirs \
   --include='*/' \
+  --exclude='*.shard*.jsonl' \
   --include='*.json' \
   --include='*.jsonl' \
   --include='*.md' \

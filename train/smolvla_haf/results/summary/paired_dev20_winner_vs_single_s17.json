@@ -1,0 +1,429 @@
+{
+  "seed_order": [
+    251201,
+    251202,
+    251203,
+    251204,
+    251205,
+    251206,
+    251207,
+    251208,
+    251209,
+    251210,
+    251211,
+    251212,
+    251213,
+    251214,
+    251215,
+    251216,
+    251217,
+    251218,
+    251219,
+    251220
+  ],
+  "checkpoint_order": [
+    10000,
+    10000
+  ],
+  "variant_order": [
+    "single-steps10-step10000",
+    "haf-steps10-step10000"
+  ],
+  "protocol": {
+    "max_steps": 400,
+    "action_steps": 16,
+    "seconds_per_step": 0.05,
+    "initial_pose_pair_tolerance": 1e-05
+  },
+  "first": {
+    "checkpoint_path": "/home/robot/cs577/cs50700-robot-learning/train/smolvla_haf/runs_a100/single_s17/train/milestones/step-00010000",
+    "arch": "single",
+    "variant": "single-steps10-step10000",
+    "trainable_sha256": "b398fe26d44295cd313955d25d4c6f95b533edd657e24943ff260e9efdd2a92b",
+    "num_steps": 10,
+    "total_nfe": 10,
+    "episodes": 20,
+    "successes": 14,
+    "success_rate": 0.7,
+    "shutter_presses": 17,
+    "shutter_press_rate": 0.85,
+    "approaches_without_press": 0,
+    "outcomes": {
+      "success": 14,
+      "off_aim": 1,
+      "tilted": 2,
+      "dropped": 0,
+      "timeout": 3
+    },
+    "stage_counts": {
+      "grasp_approach": 18,
+      "lift": 17,
+      "aim": 14,
+      "right_approach": 17,
+      "press": 17,
+      "success": 14
+    },
+    "press_aim_error_deg": {
+      "n": 17,
+      "mean": 2.1020737010448536,
+      "median": 1.4223029046727054,
+      "p95": 5.1856281744881265
+    },
+    "press_roll_deg": {
+      "n": 17,
+      "mean": 4.54035000210868,
+      "median": 2.9041261331009895,
+      "p95": 12.01582269113361
+    },
+    "press_absolute_roll_deg": {
+      "n": 17,
+      "mean": 4.54035000210868,
+      "median": 2.9041261331009895,
+      "p95": 12.01582269113361
+    },
+    "successful_shot_latency_seconds": {
+      "n": 14,
+      "mean": 7.789285714285715,
+      "median": 7.525,
+      "p95": 9.52
+    },
+    "any_press_latency_seconds": {
+      "n": 17,
+      "mean": 7.66764705882353,
+      "median": 7.4,
+      "p95": 9.19
+    },
+    "policy_request_round_trip_seconds": {
+      "n": 243,
+      "mean": 0.319790875325007,
+      "median": 0.31402984200030915,
+      "p95": 0.3424954568978137
+    },
+    "mean_metrics": {
+      "min_left_grasp_distance_m": {
+        "n": 20,
+        "mean": 0.012799302260329626,
+        "median": 0.009796412908147681,
+        "p95": 0.03861314051286576
+      },
+      "min_right_shutter_distance_m": {
+        "n": 20,
+        "mean": 0.04469116122172107,
+        "median": 0.012198598423466857,
+        "p95": 0.22690478338453968
+      },
+      "max_lift_m": {
+        "n": 20,
+        "mean": 0.16641456577926875,
+        "median": 0.18910542130470276,
+        "p95": 0.22037937045097353
+      },
+      "min_lifted_aim_error_deg": {
+        "n": 17,
+        "mean": 1.740558075243919,
+        "median": 0.9446044900421853,
+        "p95": 4.888002510650091
+      },
+      "max_shutter_depth_m": {
+        "n": 20,
+        "mean": 0.0028763950351276433,
+        "median": 0.00330830505117774,
+        "p95": 0.0036427754326723515
+      },
+      "sim_seconds": {
+        "n": 20,
+        "mean": 9.5175,
+        "median": 7.525,
+        "p95": 20.0
+      },
+      "wall_seconds": {
+        "n": 20,
+        "mean": 30.53538947525012,
+        "median": 24.650363712999024,
+        "p95": 62.161642719550585
+      }
+    },
+    "worker_inference_seconds": {
+      "n": 243,
+      "mean": 0.3185155675761621,
+      "median": 0.31278594299874385,
+      "p95": 0.34117953490167563
+    }
+  },
+  "second": {
+    "checkpoint_path": "/home/robot/cs577/cs50700-robot-learning/train/smolvla_haf/runs_a100/haf_v2_cnoise_s17/train/milestones/step-00010000",
+    "arch": "haf",
+    "variant": "haf-steps10-step10000",
+    "trainable_sha256": "a5538dc279d0d18f8cce91221a12c9bcdace4bd2ffa4bb683fb4026139467cdb",
+    "num_steps": 10,
+    "total_nfe": 32,
+    "episodes": 20,
+    "successes": 13,
+    "success_rate": 0.65,
+    "shutter_presses": 14,
+    "shutter_press_rate": 0.7,
+    "approaches_without_press": 4,
+    "outcomes": {
+      "success": 13,
+      "off_aim": 0,
+      "tilted": 1,
+      "dropped": 0,
+      "timeout": 6
+    },
+    "stage_counts": {
+      "grasp_approach": 20,
+      "lift": 18,
+      "aim": 17,
+      "right_approach": 18,
+      "press": 14,
+      "success": 13
+    },
+    "press_aim_error_deg": {
+      "n": 14,
+      "mean": 1.6056030639223244,
+      "median": 1.4037581406633275,
+      "p95": 2.685822000471744
+    },
+    "press_roll_deg": {
+      "n": 14,
+      "mean": 4.302964948625134,
+      "median": 3.504078629002505,
+      "p95": 10.264920408390903
+    },
+    "press_absolute_roll_deg": {
+      "n": 14,
+      "mean": 4.302964948625134,
+      "median": 3.504078629002505,
+      "p95": 10.264920408390903
+    },
+    "successful_shot_latency_seconds": {
+      "n": 13,
+      "mean": 8.773076923076923,
+      "median": 8.25,
+      "p95": 12.399999999999991
+    },
+    "any_press_latency_seconds": {
+      "n": 14,
+      "mean": 8.692857142857143,
+      "median": 8.025,
+      "p95": 12.024999999999999
+    },
+    "policy_request_round_trip_seconds": {
+      "n": 309,
+      "mean": 0.8966582216409592,
+      "median": 0.8857571830012603,
+      "p95": 0.9587047102002544
+    },
+    "mean_metrics": {
+      "min_left_grasp_distance_m": {
+        "n": 20,
+        "mean": 0.010958782345927417,
+        "median": 0.009197823276742352,
+        "p95": 0.018215527266159753
+      },
+      "min_right_shutter_distance_m": {
+        "n": 20,
+        "mean": 0.0527946175628701,
+        "median": 0.011318278380214474,
+        "p95": 0.2517702439445405
+      },
+      "max_lift_m": {
+        "n": 20,
+        "mean": 0.1770544381812215,
+        "median": 0.18188346177339554,
+        "p95": 0.22548861354589464
+      },
+      "min_lifted_aim_error_deg": {
+        "n": 18,
+        "mean": 0.6390517720194464,
+        "median": 0.3545044536855422,
+        "p95": 1.976006661203092
+      },
+      "max_shutter_depth_m": {
+        "n": 20,
+        "mean": 0.002983614190452499,
+        "median": 0.003243987914174795,
+        "p95": 0.003947655716910958
+      },
+      "sim_seconds": {
+        "n": 20,
+        "mean": 12.085,
+        "median": 8.625,
+        "p95": 20.0
+      },
+      "wall_seconds": {
+        "n": 20,
+        "mean": 48.59131907269985,
+        "median": 34.188288814497355,
+        "p95": 81.15609929354723
+      }
+    },
+    "worker_inference_seconds": {
+      "n": 309,
+      "mean": 0.8952892941162475,
+      "median": 0.8844274939983734,
+      "p95": 0.9573559726020904
+    },
+    "stage_revisions": {
+      "pos_s1_s2_m": {
+        "n": 309,
+        "mean": 0.006395474928476422,
+        "median": 0.004892818164080381,
+        "p95": 0.014359203726053236
+      },
+      "pos_s2_s3_m": {
+        "n": 309,
+        "mean": 0.003993096484871985,
+        "median": 0.0031075715087354183,
+        "p95": 0.008551139384508133
+      },
+      "rot_s2_s3_frob": {
+        "n": 309,
+        "mean": 0.011590357307754578,
+        "median": 0.009836035780608654,
+        "p95": 0.022410186380147926
+      }
+    }
+  },
+  "paired_success": {
+    "both": {
+      "count": 9,
+      "seeds": [
+        251201,
+        251205,
+        251206,
+        251208,
+        251209,
+        251213,
+        251216,
+        251218,
+        251219
+      ]
+    },
+    "first_only": {
+      "count": 5,
+      "seeds": [
+        251204,
+        251210,
+        251211,
+        251212,
+        251215
+      ]
+    },
+    "second_only": {
+      "count": 4,
+      "seeds": [
+        251202,
+        251203,
+        251214,
+        251220
+      ]
+    },
+    "neither": {
+      "count": 2,
+      "seeds": [
+        251207,
+        251217
+      ]
+    },
+    "mcnemar_exact_p": 1.0,
+    "paired_diff": {
+      "delta_pp": -5.0,
+      "ci95_pp": [
+        -35.0,
+        25.0
+      ],
+      "resamples": 10000,
+      "bootstrap_seed": 20261205
+    }
+  },
+  "paired_shutter_press": {
+    "both": {
+      "count": 13,
+      "seeds": [
+        251201,
+        251203,
+        251205,
+        251206,
+        251208,
+        251209,
+        251210,
+        251213,
+        251214,
+        251216,
+        251218,
+        251219,
+        251220
+      ]
+    },
+    "first_only": {
+      "count": 4,
+      "seeds": [
+        251204,
+        251211,
+        251212,
+        251215
+      ]
+    },
+    "second_only": {
+      "count": 1,
+      "seeds": [
+        251202
+      ]
+    },
+    "neither": {
+      "count": 2,
+      "seeds": [
+        251207,
+        251217
+      ]
+    },
+    "mcnemar_exact_p": 0.375,
+    "paired_diff": {
+      "delta_pp": -15.0,
+      "ci95_pp": [
+        -35.0,
+        5.0
+      ],
+      "resamples": 10000,
+      "bootstrap_seed": 20261206
+    }
+  },
+  "paired_outcomes": [
+    {
+      "first": "off_aim",
+      "second": "success",
+      "count": 1
+    },
+    {
+      "first": "success",
+      "second": "success",
+      "count": 9
+    },
+    {
+      "first": "success",
+      "second": "tilted",
+      "count": 1
+    },
+    {
+      "first": "success",
+      "second": "timeout",
+      "count": 4
+    },
+    {
+      "first": "tilted",
+      "second": "success",
+      "count": 2
+    },
+    {
+      "first": "timeout",
+      "second": "success",
+      "count": 1
+    },
+    {
+      "first": "timeout",
+      "second": "timeout",
+      "count": 2
+    }
+  ]
+}
