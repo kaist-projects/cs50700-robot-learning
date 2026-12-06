@@ -310,6 +310,17 @@ def eval_policy(
                         p.kill()
             for sf in shard_files:
                 sf.unlink(missing_ok=True)
+            if parallel_shards > 2:
+                log(f"WARN: parallel_shards={parallel_shards} failed for {label} ({exc}); falling back to 2-shard parallel")
+                return eval_policy(
+                    label,
+                    ckpt,
+                    expected_arch,
+                    num_steps,
+                    seeds,
+                    out_jsonl,
+                    parallel_shards=2,
+                )
             log(f"WARN: parallel_shards={parallel_shards} failed for {label} ({exc}); falling back to 1-shard sequential")
 
     eval_shard(
