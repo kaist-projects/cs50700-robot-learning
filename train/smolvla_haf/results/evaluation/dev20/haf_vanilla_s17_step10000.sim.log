@@ -1,0 +1,247 @@
+AppLauncher is deprecated; use isaaclab.app.launch_simulation.
+Loading user config located at: '/home/robot/cs577/environment/isaacsim/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.0/user.config.json'
+2026-12-05T15:24:08Z [Info] [carb] Logging to file: /home/robot/cs577/environment/isaacsim/lib/python3.12/site-packages/isaacsim/kit/logs/Kit/IsaacLab/3.0/kit_20261206_002408.log
+2026-12-05T15:24:08Z [4ms] [Warning] [omni.ext.plugin] [ext: isaaclab_tasks] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_tasks' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_tasks/config'
+2026-12-05T15:24:08Z [4ms] [Warning] [omni.ext.plugin] [ext: isaaclab_tasks_experimental] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_tasks_experimental' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_tasks_experimental/config'
+2026-12-05T15:24:08Z [5ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_visualizers' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_visualizers/config'
+2026-12-05T15:24:08Z [5ms] [Warning] [omni.ext.plugin] [ext: isaaclab_newton] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_newton' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_newton/config'
+2026-12-05T15:24:08Z [10ms] [Warning] [omni.ext.plugin] [ext: isaaclab_ppisp] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_ppisp' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_ppisp/config'
+2026-12-05T15:24:08Z [10ms] [Warning] [omni.ext.plugin] [ext: isaaclab_rl] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_rl' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_rl/config'
+2026-12-05T15:24:08Z [10ms] [Warning] [omni.ext.plugin] [ext: isaaclab_teleop] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_teleop' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_teleop/config'
+2026-12-05T15:24:08Z [11ms] [Warning] [omni.ext.plugin] [ext: isaaclab_experimental] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_experimental' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_experimental/config'
+2026-12-05T15:24:08Z [13ms] [Warning] [omni.ext.plugin] [ext: isaaclab_assets] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_assets' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_assets/config'
+2026-12-05T15:24:08Z [13ms] [Warning] [omni.ext.plugin] [ext: isaaclab_contrib] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_contrib' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_contrib/config'
+2026-12-05T15:24:08Z [13ms] [Warning] [omni.ext.plugin] [ext: isaaclab_physx] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_physx' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_physx/config'
+2026-12-05T15:24:08Z [14ms] [Warning] [omni.ext.plugin] [ext: isaaclab] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab/config'
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796484248.440535   16525 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1796484248.440578   16525 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+Warning: Possible version incompatibility. Attempting to load carb::ujitso::IFactory with version v0.3 against v0.2.
+2026-12-05T15:24:08Z [14ms] [Warning] [omni.ext.plugin] [ext: isaaclab_mimic] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_mimic' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_mimic/config'
+2026-12-05T15:24:08Z [14ms] [Warning] [omni.ext.plugin] [ext: isaaclab_ov] Extensions config 'extension.toml' doesn't exist '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_ov' or '/home/robot/cs577/cs50700-robot-learning/third_party/IsaacLab/source/isaaclab_ov/config'
+2026-12-05T15:24:08Z [534ms] [Warning] [omni.platforminfo.plugin] failed to open the default display.  Can't verify X Server version.
+2026-12-05T15:24:08Z [544ms] [Warning] [omni.rtx] CUDA_VISIBLE_DEVICES environment variable is set.
+2026-12-05T15:24:08Z [544ms] [Warning] [omni.rtx] Note CUDA device enumeration and Omniverse device enumeration are different.
+2026-12-05T15:24:08Z [544ms] [Warning] [omni.rtx] Setting CUDA_VISIBLE_DEVICES can lead to undesired behavior or crashes.
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 580.196.07    | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA A100 80GB PCIe            | Yes: 0 |     | 81920   MB | 10de      | 0          |
+|     |                                  |        |     |            | 20b5      | 30f691ce.. |
+|     |                                  |        |     |            | 43        |            |
+|=============================================================================================|
+| OS: 24.04.5 LTS (Noble Numbat) ubuntu, Version: 24.04.5, Kernel: 6.8.0-147-generic
+| Processor: Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz
+| Cores: 8 | Logical Cores: 16
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 193221 | Free Memory: 186905
+| Total Page/Swap (MB): 0 | Free Page/Swap: 0
+|---------------------------------------------------------------------------------------------|
+2026-12-05T15:24:09Z [1,137ms] [Warning] [omni.rtx] ECC is enabled on physical device 0
+2026-12-05T15:24:10Z [2,082ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-05T15:24:10Z [2,082ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-05T15:24:10Z [2,211ms] [Warning] [omni.log] Source: omni.hydra was already registered.
+2026-12-05T15:24:10Z [2,254ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-05T15:24:10Z [2,254ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-05T15:24:10Z [2,256ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-05T15:24:10Z [2,256ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-05T15:24:11Z [2,816ms] [Warning] [pxr.Semantics] pxr.Semantics is deprecated - please use Semantics instead
+2026-12-05T15:24:11Z [2,922ms] [Warning] [omni.replicator.core.scripts.extension] No material configuration file, adding configuration to material settings directly.
+[ISAACLAB] KitLauncher initialization complete
+[INFO]: Parsing configuration from: tasks.camera_shutter:CameraShutterEnvCfg
+[INFO]: Base environment:
+	Environment device    : cuda:0
+	Environment seed      : 251201
+	Physics step-size     : 0.01
+	Rendering step-size   : 0.05
+	Environment step-size : 0.05
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Using renderer: IsaacRtxRenderer
+[INFO]: Using renderer: IsaacRtxRenderer
+[INFO]: Using renderer: IsaacRtxRenderer
+[INFO]: Using renderer: IsaacRtxRenderer
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Time taken for scene creation Last: 2.677700 s, Mean: 2.677700 s, Std: 0.000000 s, N: 1
+[INFO]: Scene manager:  <class InteractiveScene>
+	Number of environments: 1
+	Environment spacing   : 5.0
+	Source prim name      : /World/envs/env_0
+	Global prim paths     : []
+	Replicate physics     : True
+Module isaaclab_physx.assets.articulation.kernels c23d169 load on device 'cuda:0' took 3.26 ms  (cached)
+Module isaaclab_physx.assets.kernels 33ab2d6 load on device 'cuda:0' took 3.68 ms  (cached)
+[INFO]: Simulation parameters for joints in /World/envs/env_[^/]+/RobotLeft:
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_[^/]+/RobotLeft)                                                 |
++-------+---------------------+-----------+---------+----------+-----------------+------------------+------------------+------------------+-----------------+---------------+
+| Index | Name                | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction | Position Limits  | Velocity Limits | Effort Limits |
++-------+---------------------+-----------+---------+----------+-----------------+------------------+------------------+------------------+-----------------+---------------+
+|   0   | panda_joint1        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-2.897, 2.897]  |      2.175      |     87.000    |
+|   1   | panda_joint2        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-1.763, 1.763]  |      2.175      |     87.000    |
+|   2   | panda_joint3        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-2.897, 2.897]  |      2.175      |     87.000    |
+|   3   | panda_joint4        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-3.072, -0.070] |      2.175      |     87.000    |
+|   4   | panda_joint5        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-2.897, 2.897]  |      2.610      |     12.000    |
+|   5   | panda_joint6        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-0.018, 3.753]  |      2.610      |     12.000    |
+|   6   | panda_joint7        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-2.897, 2.897]  |      2.610      |     12.000    |
+|   7   | panda_finger_joint1 |  2.0e+03  | 100.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [0.000, 0.040]  |      0.200      |    200.000    |
+|   8   | panda_finger_joint2 |  2.0e+03  | 100.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [0.000, 0.040]  |      0.200      |    200.000    |
++-------+---------------------+-----------+---------+----------+-----------------+------------------+------------------+------------------+-----------------+---------------+
+[INFO]: Simulation parameters for joints in /World/envs/env_[^/]+/RobotRight:
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_[^/]+/RobotRight)                                                |
++-------+---------------------+-----------+---------+----------+-----------------+------------------+------------------+------------------+-----------------+---------------+
+| Index | Name                | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction | Position Limits  | Velocity Limits | Effort Limits |
++-------+---------------------+-----------+---------+----------+-----------------+------------------+------------------+------------------+-----------------+---------------+
+|   0   | panda_joint1        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-2.897, 2.897]  |      2.175      |     87.000    |
+|   1   | panda_joint2        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-1.763, 1.763]  |      2.175      |     87.000    |
+|   2   | panda_joint3        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-2.897, 2.897]  |      2.175      |     87.000    |
+|   3   | panda_joint4        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-3.072, -0.070] |      2.175      |     87.000    |
+|   4   | panda_joint5        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-2.897, 2.897]  |      2.610      |     12.000    |
+|   5   | panda_joint6        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-0.018, 3.753]  |      2.610      |     12.000    |
+|   6   | panda_joint7        |  400.000  |  80.000 |  0.001   |      0.000      |      0.000       |      0.000       | [-2.897, 2.897]  |      2.610      |     12.000    |
+|   7   | panda_finger_joint1 |  2.0e+03  | 100.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [0.000, 0.040]  |      0.200      |    200.000    |
+|   8   | panda_finger_joint2 |  2.0e+03  | 100.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [0.000, 0.040]  |      0.200      |    200.000    |
++-------+---------------------+-----------+---------+----------+-----------------+------------------+------------------+------------------+-----------------+---------------+
+[INFO]: Simulation parameters for joints in /World/envs/env_[^/]+/CameraProp:
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                             Simulation Joint Information (Prim path: /World/envs/env_[^/]+/CameraProp)                                             |
++-------+---------------+-----------+---------+----------+-----------------+------------------+------------------+-----------------+-----------------+---------------+
+| Index | Name          | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction | Position Limits | Velocity Limits | Effort Limits |
++-------+---------------+-----------+---------+----------+-----------------+------------------+------------------+-----------------+-----------------+---------------+
+|   0   | shutter_joint |  500.000  |  5.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-0.004, 0.000] |     3.4e+38     |    3.4e+38    |
++-------+---------------+-----------+---------+----------+-----------------+------------------+------------------+-----------------+-----------------+---------------+
+[INFO]: Registered backend 'physx' for factory FrameView.
+Module isaaclab.utils.warp.fabric 50544d1 load on device 'cuda:0' took 0.99 ms  (cached)
+Module isaaclab.sensors.camera.camera ffeda9d load on device 'cuda:0' took 0.84 ms  (cached)
+Module isaaclab.sensors.kernels b516d95 load on device 'cuda:0' took 1.16 ms  (cached)
+[INFO]: Time taken for simulation start Last: 2.178139 s, Mean: 2.178139 s, Std: 0.000000 s, N: 1
+[INFO] Command Manager:  <CommandManager> contains 0 active terms.
++----------------------+
+| Active Command Terms |
++-------+------+-------+
+| Index | Name |  Type |
++-------+------+-------+
++-------+------+-------+
+
+[INFO] Event Manager:  <EventManager> contains 1 active terms.
++-------------------------------------+
+| Active Event Terms in Mode: 'reset' |
++--------+----------------------------+
+| Index  | Name                       |
++--------+----------------------------+
+|   0    | reset_all                  |
+|   1    | randomize_camera_prop      |
++--------+----------------------------+
+
+[INFO] Recorder Manager:  <RecorderManager> contains 0 active terms.
++-----------------------+
+| Active Recorder Terms |
++------------+----------+
+|   Index    | Name     |
++------------+----------+
++------------+----------+
+
+[INFO]: Resolved joint names for the action term DifferentialInverseKinematicsAction: ['panda_joint1', 'panda_joint2', 'panda_joint3', 'panda_joint4', 'panda_joint5', 'panda_joint6', 'panda_joint7'] [[0, 1, 2, 3, 4, 5, 6]]
+[INFO]: Resolved body name for the action term DifferentialInverseKinematicsAction: panda_hand [8]
+[INFO]: Resolved joint names for the action term BinaryJointPositionAction: ['panda_finger_joint1', 'panda_finger_joint2'] [[7 8]]
+[INFO]: Resolved joint names for the action term DifferentialInverseKinematicsAction: ['panda_joint1', 'panda_joint2', 'panda_joint3', 'panda_joint4', 'panda_joint5', 'panda_joint6', 'panda_joint7'] [[0, 1, 2, 3, 4, 5, 6]]
+[INFO]: Resolved body name for the action term DifferentialInverseKinematicsAction: panda_hand [8]
+[INFO]: Resolved joint names for the action term BinaryJointPositionAction: ['panda_finger_joint1', 'panda_finger_joint2'] [[7 8]]
+[INFO] Action Manager:  <ActionManager> contains 4 active terms.
++-----------------------------------+
+|  Active Action Terms (shape: 16)  |
++-------+---------------+-----------+
+| Index | Name          | Dimension |
++-------+---------------+-----------+
+|   0   | left_arm      |         7 |
+|   1   | left_gripper  |         1 |
+|   2   | right_arm     |         7 |
+|   3   | right_gripper |         1 |
++-------+---------------+-----------+
+
+[INFO]: RTX streaming completed in 0.08 s.
+Module isaaclab.utils.warp.kernels 85d3c3a load on device 'cuda:0' took 1.57 ms  (cached)
+[INFO] Observation Manager: <ObservationManager> contains 1 groups.
++---------------------------------------------+
+| Active Observation Terms in Group: 'policy' |
++-------+-------------------+-----------------+
+| Index | Name              |      Shape      |
++-------+-------------------+-----------------+
+|   0   | left_joint_pos    |       (9,)      |
+|   1   | right_joint_pos   |       (9,)      |
+|   2   | left_hand_pose    |       (7,)      |
+|   3   | right_hand_pose   |       (7,)      |
+|   4   | camera_prop_pose  |       (7,)      |
+|   5   | shutter_pos       |       (1,)      |
+|   6   | lens_aim_error    |       (1,)      |
+|   7   | table_cam         |  (224, 224, 3)  |
+|   8   | left_wrist_cam    |  (224, 224, 3)  |
+|   9   | right_wrist_cam   |  (224, 224, 3)  |
+|   10  | lens_cam          |  (224, 224, 3)  |
++-------+-------------------+-----------------+
+
+[INFO] Termination Manager:  <TerminationManager> contains 0 active terms.
++--------------------------+
+| Active Termination Terms |
++-------+------+-----------+
+| Index | Name |  Time Out |
++-------+------+-----------+
++-------+------+-----------+
+
+[INFO] Reward Manager:  <RewardManager> contains 0 active terms.
++-----------------------+
+|  Active Reward Terms  |
++-------+------+--------+
+| Index | Name | Weight |
++-------+------+--------+
++-------+------+--------+
+
+[INFO] Curriculum Manager:  <CurriculumManager> contains 0 active terms.
++-------------------------+
+| Active Curriculum Terms |
++-------------+-----------+
+|    Index    | Name      |
++-------------+-----------+
++-------------+-----------+
+
+[INFO]: Completed setting up the environment...
+Module isaaclab.actuators.actuator_kernels 935baf4 load on device 'cuda:0' took 1.13 ms  (cached)
+Seed 251201: timeout after 400 steps
+Seed 251202: tilted after 200 steps
+Seed 251203: success after 148 steps
+Seed 251204: success after 152 steps
+Seed 251205: success after 155 steps
+Seed 251206: success after 165 steps
+Seed 251207: success after 154 steps
+Seed 251208: timeout after 400 steps
+Seed 251209: timeout after 400 steps
+Seed 251210: timeout after 400 steps
+Seed 251211: success after 179 steps
+Seed 251212: success after 146 steps
+Seed 251213: success after 136 steps
+Seed 251214: timeout after 400 steps
+Seed 251215: timeout after 400 steps
+Seed 251216: success after 154 steps
+Seed 251217: timeout after 400 steps
+Seed 251218: success after 177 steps
+Seed 251219: success after 178 steps
+Seed 251220: success after 143 steps
+[INFO]: SimulationContext cleared
+2026-12-05T15:24:12Z [4,572ms] [Warning] [rtx.hydra] RenderDelegate : Warning /rtx/hydra/readTransformsFromFabricInRenderDelegate and geometry streaming are enabled together but this can cause issues with dynamic objects not streaming correctly due to problems in the transform update.
+2026-12-05T15:24:13Z [4,835ms] [Warning] [omni.rtx] DLSS-RR is not supported in the current build due to some known bugs with this GPU: NVIDIA A100 80GB PCIe.Note that RTX Real-Time raytracing mode will not be able to denoise the output correctly.
+2026-12-05T15:24:14Z [6,374ms] [Warning] [isaaclab.envs.common] env_cfg.viewer is deprecated. Set env_cfg.sim.default_visualizer_cfg = KitVisualizerCfg(eye=..., lookat=...) instead. The viewer values have been automatically forwarded for this run.
+2026-12-05T15:24:18Z [9,690ms] [Warning] [omni.usd] Encountered USD Warnings but USD Diagnostics are currently muted. To view USD Warnings, please set the '/persistent/app/usd/muteUsdDiagnostics' setting to false in Preferences page.
+2026-12-05T15:24:18Z [10,114ms] [Warning] [omni.replicator.core.scripts.annotators] omni.hydra.engine.stats is not installed, assuming single GPU
+2026-12-05T15:24:19Z [11,055ms] [Warning] [omni.rtx] DLSS-RR is not supported in the current build due to some known bugs with this GPU: NVIDIA A100 80GB PCIe.Note that RTX Real-Time raytracing mode will not be able to denoise the output correctly.
+2026-12-05T15:24:19Z [11,060ms] [Warning] [omni.rtx] DLSS increasing input dimensions: Render resolution of (224, 224) is below minimal input resolution of 300.
+2026-12-05T15:24:19Z [11,060ms] [Warning] [omni.rtx] DLSS-RR is not supported in the current build due to some known bugs with this GPU: NVIDIA A100 80GB PCIe.Note that RTX Real-Time raytracing mode will not be able to denoise the output correctly.
+2026-12-05T15:24:19Z [11,065ms] [Warning] [omni.rtx] DLSS-RR is not supported in the current build due to some known bugs with this GPU: NVIDIA A100 80GB PCIe.Note that RTX Real-Time raytracing mode will not be able to denoise the output correctly.
+2026-12-05T15:24:19Z [11,072ms] [Warning] [omni.rtx] DLSS-RR is not supported in the current build due to some known bugs with this GPU: NVIDIA A100 80GB PCIe.Note that RTX Real-Time raytracing mode will not be able to denoise the output correctly.
+2026-12-05T15:24:19Z [11,077ms] [Warning] [omni.rtx] DLSS-RR is not supported in the current build due to some known bugs with this GPU: NVIDIA A100 80GB PCIe.Note that RTX Real-Time raytracing mode will not be able to denoise the output correctly.
+2026-12-05T15:24:19Z [11,582ms] [Warning] [omni.kit.material.library.material_extensions] Could not initialize context menu integration: No module named 'omni.kit.context_menu'
+2026-12-05T15:40:18Z [969,841ms] [Warning] [omni.rtx] DLSS-RR is not supported in the current build due to some known bugs with this GPU: NVIDIA A100 80GB PCIe.Note that RTX Real-Time raytracing mode will not be able to denoise the output correctly.

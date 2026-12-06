@@ -24,13 +24,14 @@ fi
 RESULTS_DIR="$REPO_DIR/train/smolvla_haf/results"
 mkdir -p "$RESULTS_DIR"
 
-echo "[backup] Mirroring compact JSON/JSONL metrics and summaries into $RESULTS_DIR..."
+echo "[backup] Mirroring compact JSON/JSONL/MD/LOG metrics and summaries into $RESULTS_DIR..."
 rsync -az --prune-empty-dirs \
   --include='*/' \
   --exclude='*.shard*.jsonl' \
   --include='*.json' \
   --include='*.jsonl' \
   --include='*.md' \
+  --include='*.log' \
   --exclude='*' \
   "$LOCAL_RUNS" "$RESULTS_DIR/"
 
