@@ -53,6 +53,8 @@
     "max_steps": 400,
     "action_steps": 16,
     "seconds_per_step": 0.05,
+    "max_aim_deg": 5.0,
+    "max_roll_deg": 15.0,
     "initial_pose_pair_tolerance": 1e-05
   },
   "first": {
@@ -63,15 +65,15 @@
     "num_steps": 10,
     "total_nfe": 30,
     "episodes": 40,
-    "successes": 26,
-    "success_rate": 0.65,
+    "successes": 29,
+    "success_rate": 0.725,
     "shutter_presses": 29,
     "shutter_press_rate": 0.725,
     "approaches_without_press": 3,
     "outcomes": {
-      "success": 26,
+      "success": 29,
       "off_aim": 0,
-      "tilted": 3,
+      "tilted": 0,
       "dropped": 0,
       "timeout": 11
     },
@@ -81,7 +83,7 @@
       "aim": 29,
       "right_approach": 32,
       "press": 29,
-      "success": 26
+      "success": 29
     },
     "press_aim_error_deg": {
       "n": 29,
@@ -102,10 +104,10 @@
       "p95": 10.042362530866477
     },
     "successful_shot_latency_seconds": {
-      "n": 26,
-      "mean": 7.89423076923077,
-      "median": 7.775,
-      "p95": 9.162500000000001
+      "n": 29,
+      "mean": 7.877586206896552,
+      "median": 7.800000000000001,
+      "p95": 9.14
     },
     "any_press_latency_seconds": {
       "n": 29,
@@ -198,15 +200,15 @@
     "num_steps": 10,
     "total_nfe": 32,
     "episodes": 40,
-    "successes": 24,
-    "success_rate": 0.6,
+    "successes": 28,
+    "success_rate": 0.7,
     "shutter_presses": 31,
     "shutter_press_rate": 0.775,
     "approaches_without_press": 5,
     "outcomes": {
-      "success": 24,
+      "success": 28,
       "off_aim": 1,
-      "tilted": 6,
+      "tilted": 2,
       "dropped": 0,
       "timeout": 9
     },
@@ -216,7 +218,7 @@
       "aim": 29,
       "right_approach": 36,
       "press": 31,
-      "success": 24
+      "success": 28
     },
     "press_aim_error_deg": {
       "n": 31,
@@ -237,10 +239,10 @@
       "p95": 16.72983653467061
     },
     "successful_shot_latency_seconds": {
-      "n": 24,
-      "mean": 7.79375,
-      "median": 7.575,
-      "p95": 8.7425
+      "n": 28,
+      "mean": 7.916071428571429,
+      "median": 7.675000000000001,
+      "p95": 9.562499999999998
     },
     "any_press_latency_seconds": {
       "n": 31,
@@ -327,12 +329,16 @@
   },
   "paired_success": {
     "both": {
-      "count": 16,
+      "count": 21,
       "seeds": [
+        252002,
+        252003,
         252004,
         252006,
         252009,
         252010,
+        252014,
+        252015,
         252016,
         252017,
         252018,
@@ -342,15 +348,15 @@
         252028,
         252030,
         252033,
+        252034,
         252036,
         252037,
         252040
       ]
     },
     "first_only": {
-      "count": 10,
+      "count": 8,
       "seeds": [
-        252003,
         252005,
         252007,
         252008,
@@ -358,40 +364,36 @@
         252022,
         252031,
         252032,
-        252034,
         252038
       ]
     },
     "second_only": {
-      "count": 8,
+      "count": 7,
       "seeds": [
-        252002,
         252012,
         252013,
-        252014,
         252019,
         252025,
         252026,
+        252029,
         252039
       ]
     },
     "neither": {
-      "count": 6,
+      "count": 4,
       "seeds": [
         252001,
         252011,
-        252015,
         252020,
-        252029,
         252035
       ]
     },
-    "mcnemar_exact_p": 0.8145294189453125,
+    "mcnemar_exact_p": 1.0,
     "paired_diff": {
-      "delta_pp": -5.0,
+      "delta_pp": -2.5,
       "ci95_pp": [
-        -25.0,
-        15.0
+        -22.5,
+        17.5
       ],
       "resamples": 10000,
       "bootstrap_seed": 20261205
@@ -478,12 +480,12 @@
     {
       "first": "success",
       "second": "success",
-      "count": 16
+      "count": 21
     },
     {
       "first": "success",
       "second": "tilted",
-      "count": 3
+      "count": 1
     },
     {
       "first": "success",
@@ -491,24 +493,14 @@
       "count": 6
     },
     {
-      "first": "tilted",
+      "first": "timeout",
       "second": "success",
-      "count": 2
+      "count": 7
     },
     {
-      "first": "tilted",
+      "first": "timeout",
       "second": "tilted",
       "count": 1
-    },
-    {
-      "first": "timeout",
-      "second": "success",
-      "count": 6
-    },
-    {
-      "first": "timeout",
-      "second": "tilted",
-      "count": 2
     },
     {
       "first": "timeout",

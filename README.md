@@ -1,6 +1,23 @@
-# Sequential Action Generation for Bimanual Manipulation
+# Hierarchical Action Generation for Bimanual Manipulation
 
-KAIST CS577 (Fall 2026), Team 8. The left Franka holds a camera, and the right presses its shutter. We fine-tune π0.5 for cumulative action generation (hand position → orientation → gripper motion).
+KAIST CS577 (Fall 2026), Team 8. The left Franka holds and aims a rangefinder camera at a target post, and the right Franka presses its spring-loaded shutter. We adapt **Hierarchical Action Flows (`HAF-VLA`, `arXiv:2610.26584v1`)** to post-train **`SmolVLA`** (`lerobot/smolvla_base`) with cumulative action generation (`6D hand position → 18D + hand orientation → 20D + grippers`).
+
+## Results, Analysis & Demonstrations (`train/smolvla_haf/`)
+
+- **Overview, Architecture & Plots:** [`train/smolvla_haf/README.md`](train/smolvla_haf/README.md)
+- **Full A100 Experimental Report & Roll-Tilt Analysis:** [`train/smolvla_haf/EXPERIMENT_RESULTS.md`](train/smolvla_haf/EXPERIMENT_RESULTS.md)
+- **Slide-Ready Evaluation Tables:** [`train/smolvla_haf/presentation_tables.md`](train/smolvla_haf/presentation_tables.md)
+- **Policy Rollout Demos (`10` Success + `10` Failure MP4s):** [`train/smolvla_haf/demos/rollout_videos/README.md`](train/smolvla_haf/demos/rollout_videos/README.md)
+- **Scripted-Expert Dataset Demos (`10` MP4s):** [`train/smolvla_haf/demos/dataset_demos/README.md`](train/smolvla_haf/demos/dataset_demos/README.md)
+
+| Metric (`\|roll\| <= 15.0°`, `aim <= 5.0°`) | Single-Stage SmolVLA | HAF-SmolVLA (`+KV`) | HAF No-Cache (Masks Only) |
+|---|---:|---:|---:|
+| **Pooled `test-80` (`240` rollouts, Seeds 17–19)** | `61.67%` (`148/240`) | **`64.58%` (`155/240`)** | — |
+| **Pooled `test-80` Shutter Presses** | `66.67%` (`160/240`) | **`70.00%` (`168/240`)** | — |
+| **Seed-17 `test-40` Causal Controls (`n = 40`)** | `67.50%` (`27/40`) | `70.00%` (`28/40`) | **`72.50%` (`29/40`, `0` tilted)** |
+
+![HAF-SmolVLA Architecture](train/smolvla_haf/figures/haf_smolvla_architecture.png)
+![Main 3-Seed Evaluation](train/smolvla_haf/figures/eval_test80_3seed_results.png)
 
 ## Layout
 
@@ -13,7 +30,8 @@ KAIST CS577 (Fall 2026), Team 8. The left Franka holds a camera, and the right p
 │   ├── 📁 common/   # Shared simulation code
 │   └── 📁 scripts/  # Simulation launch and tests
 ├── 📁 collect/    # Scripted demo collection
-├── 📁 train/      # π0.5 fine-tuning (later)
+├── 📁 train/
+│   └── 📁 smolvla_haf/  # HAF-SmolVLA code, figures, results, analysis & demo videos
 ├── 📁 docs/
 ├── 📁 third_party/
 │   └── 📁 IsaacLab/  # v3.0.0, git submodule

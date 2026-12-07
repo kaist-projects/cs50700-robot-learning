@@ -1,0 +1,419 @@
+{
+  "created_at_utc": "2026-11-26T14:49:21.043123+00:00",
+  "archive": "/home/ubuntu/cs577/camera_shutter_dataset.zip",
+  "archive_bytes": 2601625621,
+  "hdf5_member": "camera_shutter_dataset/camera_shutter_random.hdf5",
+  "selection": "Ten approximately evenly spaced episode indices, selected without consulting occlusion scores.",
+  "rendering": "Composited actual recorded RGB; no physics replay or new camera viewpoint. Same original frame timing.",
+  "fps": 20,
+  "video_size": [
+    896,
+    1008
+  ],
+  "source_size": [
+    224,
+    224
+  ],
+  "codec": "H.264/libx264",
+  "pixel_format": "yuv420p",
+  "crf": 18,
+  "views": [
+    "table_cam",
+    "left_wrist_cam",
+    "right_wrist_cam",
+    "lens_cam"
+  ],
+  "near_black_definition": "Fraction of pixels with max(R,G,B)<5 in the original uint8 images. This is a darkness proxy, not a calibrated occlusion/visibility detector.",
+  "episodes": [
+    {
+      "episode": 0,
+      "hdf5_group": "data/demo_0",
+      "expert_seed": 1,
+      "frames": 145,
+      "duration_seconds": 7.25,
+      "success_label": true,
+      "video": "demo_000.mp4",
+      "poster": "demo_000_poster.jpg",
+      "bytes": 1226603,
+      "sha256": "5f7fb84fe6156f992e092c0412529b31f78b3d7a9ca518affec2a6934db312fa",
+      "decoded_frames_verified": 145,
+      "near_black": {
+        "table_cam": {
+          "mean_fraction": 0.00012865059817030258,
+          "final_fraction": 0.0002192283163265306,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "left_wrist_cam": {
+          "mean_fraction": 0.1896627320109078,
+          "final_fraction": 0.9529655612244898,
+          "frames_above_90_percent": 11,
+          "fraction_frames_above_90_percent": 0.07586206896551724
+        },
+        "right_wrist_cam": {
+          "mean_fraction": 0.14328694031491906,
+          "final_fraction": 0.8069595025510204,
+          "frames_above_90_percent": 3,
+          "fraction_frames_above_90_percent": 0.020689655172413793
+        },
+        "lens_cam": {
+          "mean_fraction": 0.000196961866643209,
+          "final_fraction": 0.0,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        }
+      }
+    },
+    {
+      "episode": 13,
+      "hdf5_group": "data/demo_13",
+      "expert_seed": 100101,
+      "frames": 145,
+      "duration_seconds": 7.25,
+      "success_label": true,
+      "video": "demo_013.mp4",
+      "poster": "demo_013_poster.jpg",
+      "bytes": 1235545,
+      "sha256": "961618a3b71829b57949eddf77e185bda4c063bab5506bf719cca1b3a9f110be",
+      "decoded_frames_verified": 145,
+      "near_black": {
+        "table_cam": {
+          "mean_fraction": 0.000196961866643209,
+          "final_fraction": 0.00013950892857142856,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "left_wrist_cam": {
+          "mean_fraction": 0.16148577696164673,
+          "final_fraction": 0.9908322704081632,
+          "frames_above_90_percent": 21,
+          "fraction_frames_above_90_percent": 0.14482758620689656
+        },
+        "right_wrist_cam": {
+          "mean_fraction": 0.12706555682617876,
+          "final_fraction": 0.8887715242346939,
+          "frames_above_90_percent": 8,
+          "fraction_frames_above_90_percent": 0.05517241379310345
+        },
+        "lens_cam": {
+          "mean_fraction": 0.00030045962350457424,
+          "final_fraction": 0.0,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        }
+      }
+    },
+    {
+      "episode": 26,
+      "hdf5_group": "data/demo_26",
+      "expert_seed": 100015,
+      "frames": 148,
+      "duration_seconds": 7.4,
+      "success_label": true,
+      "video": "demo_026.mp4",
+      "poster": "demo_026_poster.jpg",
+      "bytes": 1230414,
+      "sha256": "c78b98b85636fbb443684b3a582ff2c6f2855891878d963d51d76a1d6d9977a2",
+      "decoded_frames_verified": 148,
+      "near_black": {
+        "table_cam": {
+          "mean_fraction": 0.00018650566223110863,
+          "final_fraction": 0.00013950892857142856,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "left_wrist_cam": {
+          "mean_fraction": 0.12546754343629343,
+          "final_fraction": 0.9929448341836735,
+          "frames_above_90_percent": 15,
+          "fraction_frames_above_90_percent": 0.10135135135135136
+        },
+        "right_wrist_cam": {
+          "mean_fraction": 0.08563276186741589,
+          "final_fraction": 0.9217354910714286,
+          "frames_above_90_percent": 12,
+          "fraction_frames_above_90_percent": 0.08108108108108109
+        },
+        "lens_cam": {
+          "mean_fraction": 0.0003460790988692774,
+          "final_fraction": 0.0,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        }
+      }
+    },
+    {
+      "episode": 40,
+      "hdf5_group": "data/demo_40",
+      "expert_seed": 100028,
+      "frames": 154,
+      "duration_seconds": 7.7,
+      "success_label": true,
+      "video": "demo_040.mp4",
+      "poster": "demo_040_poster.jpg",
+      "bytes": 1310625,
+      "sha256": "18f7ac18bc8a091644daafde5be6566562597debf8180ed60c55595c83c1dd8b",
+      "decoded_frames_verified": 154,
+      "near_black": {
+        "table_cam": {
+          "mean_fraction": 0.0001480502915451895,
+          "final_fraction": 0.0002192283163265306,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "left_wrist_cam": {
+          "mean_fraction": 0.24725938721673735,
+          "final_fraction": 0.966796875,
+          "frames_above_90_percent": 23,
+          "fraction_frames_above_90_percent": 0.14935064935064934
+        },
+        "right_wrist_cam": {
+          "mean_fraction": 0.1769039215726875,
+          "final_fraction": 0.8742825255102041,
+          "frames_above_90_percent": 4,
+          "fraction_frames_above_90_percent": 0.025974025974025976
+        },
+        "lens_cam": {
+          "mean_fraction": 0.00033867798336867215,
+          "final_fraction": 0.0,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        }
+      }
+    },
+    {
+      "episode": 53,
+      "hdf5_group": "data/demo_53",
+      "expert_seed": 100040,
+      "frames": 149,
+      "duration_seconds": 7.45,
+      "success_label": true,
+      "video": "demo_053.mp4",
+      "poster": "demo_053_poster.jpg",
+      "bytes": 1270415,
+      "sha256": "c23cb33607db6db1a88dece0c3367659db7d8acd3cdc19b88ca66eb4ef9fb36e",
+      "decoded_frames_verified": 149,
+      "near_black": {
+        "table_cam": {
+          "mean_fraction": 0.00015101206170387618,
+          "final_fraction": 0.0001793686224489796,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "left_wrist_cam": {
+          "mean_fraction": 0.20292784164840438,
+          "final_fraction": 0.8178611288265306,
+          "frames_above_90_percent": 11,
+          "fraction_frames_above_90_percent": 0.0738255033557047
+        },
+        "right_wrist_cam": {
+          "mean_fraction": 0.16114431563313245,
+          "final_fraction": 0.7942442602040817,
+          "frames_above_90_percent": 4,
+          "fraction_frames_above_90_percent": 0.026845637583892617
+        },
+        "lens_cam": {
+          "mean_fraction": 0.000297877645185591,
+          "final_fraction": 0.0,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        }
+      }
+    },
+    {
+      "episode": 66,
+      "hdf5_group": "data/demo_66",
+      "expert_seed": 100051,
+      "frames": 165,
+      "duration_seconds": 8.25,
+      "success_label": true,
+      "video": "demo_066.mp4",
+      "poster": "demo_066_poster.jpg",
+      "bytes": 1425464,
+      "sha256": "72368f73d720a2c7fcd050599a42d40c4ff7a11721cd85817977fa5c6cbf0dba",
+      "decoded_frames_verified": 165,
+      "near_black": {
+        "table_cam": {
+          "mean_fraction": 0.00017864390074211501,
+          "final_fraction": 9.964923469387755e-05,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "left_wrist_cam": {
+          "mean_fraction": 0.19010356273191095,
+          "final_fraction": 0.9305843431122449,
+          "frames_above_90_percent": 25,
+          "fraction_frames_above_90_percent": 0.15151515151515152
+        },
+        "right_wrist_cam": {
+          "mean_fraction": 0.059462570539579464,
+          "final_fraction": 0.8824736926020408,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "lens_cam": {
+          "mean_fraction": 0.0,
+          "final_fraction": 0.0,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        }
+      }
+    },
+    {
+      "episode": 79,
+      "hdf5_group": "data/demo_79",
+      "expert_seed": 100063,
+      "frames": 155,
+      "duration_seconds": 7.75,
+      "success_label": true,
+      "video": "demo_079.mp4",
+      "poster": "demo_079_poster.jpg",
+      "bytes": 1233450,
+      "sha256": "6ce8de5985a9b2f0e252d3f5153af3e9c6ffa2a1dd00cdf5b2282e8875a19081",
+      "decoded_frames_verified": 155,
+      "near_black": {
+        "table_cam": {
+          "mean_fraction": 0.00018978357472021067,
+          "final_fraction": 0.00029894770408163266,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "left_wrist_cam": {
+          "mean_fraction": 0.20753695379361423,
+          "final_fraction": 0.9808075573979592,
+          "frames_above_90_percent": 24,
+          "fraction_frames_above_90_percent": 0.15483870967741936
+        },
+        "right_wrist_cam": {
+          "mean_fraction": 0.17584065380184333,
+          "final_fraction": 0.8757374043367347,
+          "frames_above_90_percent": 7,
+          "fraction_frames_above_90_percent": 0.04516129032258064
+        },
+        "lens_cam": {
+          "mean_fraction": 0.000244815668202765,
+          "final_fraction": 0.0,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        }
+      }
+    },
+    {
+      "episode": 93,
+      "hdf5_group": "data/demo_93",
+      "expert_seed": 100076,
+      "frames": 138,
+      "duration_seconds": 6.9,
+      "success_label": true,
+      "video": "demo_093.mp4",
+      "poster": "demo_093_poster.jpg",
+      "bytes": 1254084,
+      "sha256": "ca506a5e4ac452ff8cb7be142b2edb012028a5494fb33279a349ba31a9eb50a7",
+      "decoded_frames_verified": 138,
+      "near_black": {
+        "table_cam": {
+          "mean_fraction": 0.0001377758984028394,
+          "final_fraction": 0.00015943877551020407,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "left_wrist_cam": {
+          "mean_fraction": 0.22083497971199348,
+          "final_fraction": 0.8157087053571429,
+          "frames_above_90_percent": 9,
+          "fraction_frames_above_90_percent": 0.06521739130434782
+        },
+        "right_wrist_cam": {
+          "mean_fraction": 0.08153488127587992,
+          "final_fraction": 0.8057238520408163,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "lens_cam": {
+          "mean_fraction": 0.00010051574977817213,
+          "final_fraction": 0.0,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        }
+      }
+    },
+    {
+      "episode": 106,
+      "hdf5_group": "data/demo_106",
+      "expert_seed": 100088,
+      "frames": 146,
+      "duration_seconds": 7.3,
+      "success_label": true,
+      "video": "demo_106.mp4",
+      "poster": "demo_106_poster.jpg",
+      "bytes": 1221172,
+      "sha256": "40404ae0f4ca53e8908995bd5a3b74d5543cebe8baee62a62ea1381aa4659900",
+      "decoded_frames_verified": 146,
+      "near_black": {
+        "table_cam": {
+          "mean_fraction": 0.00017445441361476098,
+          "final_fraction": 0.0001793686224489796,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "left_wrist_cam": {
+          "mean_fraction": 0.1801763272732038,
+          "final_fraction": 0.8757971938775511,
+          "frames_above_90_percent": 10,
+          "fraction_frames_above_90_percent": 0.0684931506849315
+        },
+        "right_wrist_cam": {
+          "mean_fraction": 0.11916055484693874,
+          "final_fraction": 0.7844188456632653,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "lens_cam": {
+          "mean_fraction": 0.00022673613537880903,
+          "final_fraction": 0.0,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        }
+      }
+    },
+    {
+      "episode": 119,
+      "hdf5_group": "data/demo_119",
+      "expert_seed": 100100,
+      "frames": 158,
+      "duration_seconds": 7.9,
+      "success_label": true,
+      "video": "demo_119.mp4",
+      "poster": "demo_119_poster.jpg",
+      "bytes": 1374389,
+      "sha256": "d864d91d7d09a2786f8b5911c40a5f9d71e5952d8f7443f757cde8308fd7e5ff",
+      "decoded_frames_verified": 158,
+      "near_black": {
+        "table_cam": {
+          "mean_fraction": 0.00017003439033841383,
+          "final_fraction": 3.985969387755102e-05,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "left_wrist_cam": {
+          "mean_fraction": 0.191467300923534,
+          "final_fraction": 0.9480428890306123,
+          "frames_above_90_percent": 14,
+          "fraction_frames_above_90_percent": 0.08860759493670886
+        },
+        "right_wrist_cam": {
+          "mean_fraction": 0.10394941451659777,
+          "final_fraction": 0.8524992028061225,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        },
+        "lens_cam": {
+          "mean_fraction": 0.00039052408938258847,
+          "final_fraction": 0.0,
+          "frames_above_90_percent": 0,
+          "fraction_frames_above_90_percent": 0.0
+        }
+      }
+    }
+  ]
+}

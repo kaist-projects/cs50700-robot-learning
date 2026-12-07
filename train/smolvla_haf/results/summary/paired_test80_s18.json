@@ -93,6 +93,8 @@
     "max_steps": 400,
     "action_steps": 16,
     "seconds_per_step": 0.05,
+    "max_aim_deg": 5.0,
+    "max_roll_deg": 15.0,
     "initial_pose_pair_tolerance": 1e-05
   },
   "first": {
@@ -103,15 +105,15 @@
     "num_steps": 10,
     "total_nfe": 10,
     "episodes": 80,
-    "successes": 44,
-    "success_rate": 0.55,
+    "successes": 48,
+    "success_rate": 0.6,
     "shutter_presses": 51,
     "shutter_press_rate": 0.6375,
     "approaches_without_press": 11,
     "outcomes": {
-      "success": 44,
+      "success": 48,
       "off_aim": 2,
-      "tilted": 5,
+      "tilted": 1,
       "dropped": 0,
       "timeout": 29
     },
@@ -121,7 +123,7 @@
       "aim": 56,
       "right_approach": 62,
       "press": 51,
-      "success": 44
+      "success": 48
     },
     "press_aim_error_deg": {
       "n": 51,
@@ -142,10 +144,10 @@
       "p95": 11.027133673059785
     },
     "successful_shot_latency_seconds": {
-      "n": 44,
-      "mean": 8.185227272727273,
+      "n": 48,
+      "mean": 8.137500000000001,
       "median": 7.625,
-      "p95": 12.577500000000002
+      "p95": 12.547500000000001
     },
     "any_press_latency_seconds": {
       "n": 51,
@@ -218,15 +220,15 @@
     "num_steps": 10,
     "total_nfe": 32,
     "episodes": 80,
-    "successes": 44,
-    "success_rate": 0.55,
+    "successes": 55,
+    "success_rate": 0.6875,
     "shutter_presses": 59,
     "shutter_press_rate": 0.7375,
     "approaches_without_press": 5,
     "outcomes": {
-      "success": 44,
+      "success": 55,
       "off_aim": 1,
-      "tilted": 14,
+      "tilted": 3,
       "dropped": 0,
       "timeout": 21
     },
@@ -236,7 +238,7 @@
       "aim": 59,
       "right_approach": 64,
       "press": 59,
-      "success": 44
+      "success": 55
     },
     "press_aim_error_deg": {
       "n": 59,
@@ -257,10 +259,10 @@
       "p95": 14.282738990774904
     },
     "successful_shot_latency_seconds": {
-      "n": 44,
-      "mean": 8.50909090909091,
-      "median": 8.025,
-      "p95": 11.420000000000003
+      "n": 55,
+      "mean": 8.620909090909091,
+      "median": 8.35,
+      "p95": 11.179999999999998
     },
     "any_press_latency_seconds": {
       "n": 59,
@@ -347,7 +349,7 @@
   },
   "paired_success": {
     "both": {
-      "count": 29,
+      "count": 40,
       "seeds": [
         252002,
         252004,
@@ -355,48 +357,52 @@
         252006,
         252007,
         252009,
+        252014,
         252015,
         252016,
         252017,
         252018,
         252021,
         252022,
+        252023,
         252024,
         252028,
         252030,
         252031,
         252033,
+        252034,
         252035,
+        252036,
         252037,
         252044,
         252045,
+        252047,
         252052,
+        252053,
         252055,
         252056,
         252057,
         252063,
         252065,
         252067,
-        252077
+        252068,
+        252069,
+        252070,
+        252077,
+        252078,
+        252079
       ]
     },
     "first_only": {
-      "count": 15,
+      "count": 8,
       "seeds": [
         252013,
-        252023,
         252032,
-        252034,
-        252036,
         252043,
-        252047,
         252059,
         252064,
-        252069,
-        252070,
         252071,
         252072,
-        252078,
         252080
       ]
     },
@@ -405,23 +411,23 @@
       "seeds": [
         252008,
         252010,
-        252014,
         252019,
         252027,
         252029,
+        252039,
         252040,
+        252041,
         252042,
         252046,
         252050,
         252058,
         252073,
         252074,
-        252076,
-        252079
+        252076
       ]
     },
     "neither": {
-      "count": 21,
+      "count": 17,
       "seeds": [
         252001,
         252003,
@@ -431,27 +437,23 @@
         252025,
         252026,
         252038,
-        252039,
-        252041,
         252048,
         252049,
         252051,
-        252053,
         252054,
         252060,
         252061,
         252062,
         252066,
-        252068,
         252075
       ]
     },
-    "mcnemar_exact_p": 1.0,
+    "mcnemar_exact_p": 0.21003961563110352,
     "paired_diff": {
-      "delta_pp": 0.0,
+      "delta_pp": 8.75,
       "ci95_pp": [
-        -13.75,
-        13.75
+        -2.5,
+        20.0
       ],
       "resamples": 10000,
       "bootstrap_seed": 20261205
@@ -588,12 +590,12 @@
     {
       "first": "success",
       "second": "success",
-      "count": 29
+      "count": 40
     },
     {
       "first": "success",
       "second": "tilted",
-      "count": 8
+      "count": 1
     },
     {
       "first": "success",
@@ -603,22 +605,17 @@
     {
       "first": "tilted",
       "second": "success",
-      "count": 3
-    },
-    {
-      "first": "tilted",
-      "second": "tilted",
-      "count": 2
+      "count": 1
     },
     {
       "first": "timeout",
       "second": "success",
-      "count": 11
+      "count": 13
     },
     {
       "first": "timeout",
       "second": "tilted",
-      "count": 4
+      "count": 2
     },
     {
       "first": "timeout",

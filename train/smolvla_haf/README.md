@@ -1,4 +1,52 @@
-# SmolVLA shutter baseline
+# Hierarchical Action Generation for Bimanual Manipulation (`HAF-SmolVLA`)
+
+Adapting **HAF-VLA** (*Hierarchical Action Flows*, `arXiv:2610.26584v1`) to post-train `lerobot/smolvla_base` on `Bimanual-CameraShutter-Franka` (two fixed-base Franka Panda arms in Isaac Sim 6.2.0 / Isaac Lab v3.0.0).
+
+## Quick Navigation: Reports, Figures, Results & Demos
+
+- **Full Experimental Report & Analysis:** [EXPERIMENT_RESULTS.md](EXPERIMENT_RESULTS.md)
+- **Presentation-Ready Tables (`test-80` & `test-40` Ablations):** [presentation_tables.md](presentation_tables.md)
+- **Implementation & Experiment Plans:** [HAF_VLA_IMPLEMENTATION_PLAN.md](HAF_VLA_IMPLEMENTATION_PLAN.md) · [A100_EXPERIMENT_PLAN.md](A100_EXPERIMENT_PLAN.md)
+- **Closed-Loop Rollout Videos (`10` Success + `10` Failure MP4s + HTML Viewer):** [demos/rollout_videos/README.md](demos/rollout_videos/README.md) · [`index.html`](demos/rollout_videos/index.html)
+- **Scripted-Expert Dataset Demo Videos (`10` MP4s + Overview):** [demos/dataset_demos/README.md](demos/dataset_demos/README.md) · [`index.html`](demos/dataset_demos/index.html)
+- **Raw Evaluation Summaries & Logs:** [results/summary/](results/summary/) (`15°` roll limit) · [results/summary_roll10/](results/summary_roll10/) (`10°` archive) · [results/latency_a100.json](results/latency_a100.json)
+
+---
+
+## Architecture Comparison (`Single-Stage` vs. `HAF-SmolVLA`)
+
+| Original SmolVLA (`20D` Simultaneous) | HAF-SmolVLA (`6D → 18D → 20D` Cumulative) |
+|---|---|
+| ![Original SmolVLA Architecture](figures/smolvla_original_architecture.png) | ![HAF-SmolVLA Architecture](figures/haf_smolvla_architecture.png) |
+
+Editable vector SVGs: [smolvla_original_architecture.svg](figures/smolvla_original_architecture.svg) · [haf_smolvla_architecture.svg](figures/haf_smolvla_architecture.svg)
+
+---
+
+## Key Empirical Results (`|roll| <= 15.0°`, `aim <= 5.0°`, `depth > 3.0 mm`)
+
+### 1. Main 3-Seed Evaluation (`test-80`, `240` Paired Rollouts / Method)
+
+![Main 3-Seed test-80 Evaluation](figures/eval_test80_3seed_results.png)
+
+- **Valid Photo Rate (`15°`):** HAF **`155/240 (64.58%, SD 3.82%)`** vs. Single `148/240 (61.67%, SD 1.44%)` — **+2.92 pp** (`p = 0.494`).
+- **Shutter Press Rate:** HAF **`168/240 (70.00%)`** vs. Single `160/240 (66.67%)` — **+3.33 pp**, with fewer timeouts (`72` vs. `80`), fewer off-aims (`7` vs. `9`), and tighter tail aim error (`p95 4.66°` vs. `5.99°`).
+
+### 2. Causal Mechanism Ablations & Compute Controls (`test-40`, Seed 17)
+
+![Causal Mechanism Ablations](figures/eval_test40_ablations.png)
+
+- **Mask Ablation (`Table 2A`):** Removing `[6D → 18D → 20D]` masks (`haf_full`, `32` NFE) drops success **`-15.0 pp`** (`55.0%` vs. `70.0%`) and shutter reach **`-20.0 pp`** (`57.5%` vs. `77.5%`).
+- **Inference Compute Control (`Table 2B`):** Running single-stage at `30` NFE (`single_s17_steps30`) gives no gain (`65.0%` vs. `67.5%`).
+- **KV-Cache Ablation (`Table 2C` — Headline Discovery):** Keeping `[6D → 18D → 20D]` cumulative masks while removing frozen cross-stage KV caching (`haf_nocache_s17`) achieves the **highest success (`29/40 = 72.50%`)** with **`100.0%` conditional accuracy (`0` tilted, `0` off-aim)** and `43%` lower roll SD.
+
+### 3. Cantilevered Roll-Tilt Diagnosis (`10°` vs. `15°`)
+
+![Cantilevered Roll-Tilt Explanation](figures/haf_roll_tilt_explanation.png)
+
+---
+
+## Baseline Setup & Pipeline Details
 
 Fine-tune LeRobot SmolVLA on the two-Franka camera shutter task. The pipeline builds a self-contained `dataset.hdf5` for all 120 demonstrations, with 17,898 aligned frames at 20 Hz. The episode split is 100 training demonstrations (14,905 frames) and 20 held-out demonstrations (2,993 frames), stratified by initial camera yaw. The final `manifest.json` appears only after the builder verifies all rows and views. It records the exact split, replay provenance, camera mounts, training statistics, and checksums.
 

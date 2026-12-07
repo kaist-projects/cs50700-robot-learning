@@ -33,6 +33,8 @@
     "max_steps": 400,
     "action_steps": 16,
     "seconds_per_step": 0.05,
+    "max_aim_deg": 5.0,
+    "max_roll_deg": 15.0,
     "initial_pose_pair_tolerance": 1e-05
   },
   "first": {
@@ -43,15 +45,15 @@
     "num_steps": 10,
     "total_nfe": 10,
     "episodes": 20,
-    "successes": 14,
-    "success_rate": 0.7,
+    "successes": 16,
+    "success_rate": 0.8,
     "shutter_presses": 17,
     "shutter_press_rate": 0.85,
     "approaches_without_press": 0,
     "outcomes": {
-      "success": 14,
+      "success": 16,
       "off_aim": 1,
-      "tilted": 2,
+      "tilted": 0,
       "dropped": 0,
       "timeout": 3
     },
@@ -61,7 +63,7 @@
       "aim": 14,
       "right_approach": 17,
       "press": 17,
-      "success": 14
+      "success": 16
     },
     "press_aim_error_deg": {
       "n": 17,
@@ -82,10 +84,10 @@
       "p95": 12.01582269113361
     },
     "successful_shot_latency_seconds": {
-      "n": 14,
-      "mean": 7.789285714285715,
-      "median": 7.525,
-      "p95": 9.52
+      "n": 16,
+      "mean": 7.7093750000000005,
+      "median": 7.425000000000001,
+      "p95": 9.3
     },
     "any_press_latency_seconds": {
       "n": 17,
@@ -158,15 +160,15 @@
     "num_steps": 10,
     "total_nfe": 32,
     "episodes": 20,
-    "successes": 13,
-    "success_rate": 0.65,
+    "successes": 14,
+    "success_rate": 0.7,
     "shutter_presses": 14,
     "shutter_press_rate": 0.7,
     "approaches_without_press": 4,
     "outcomes": {
-      "success": 13,
+      "success": 14,
       "off_aim": 0,
-      "tilted": 1,
+      "tilted": 0,
       "dropped": 0,
       "timeout": 6
     },
@@ -176,7 +178,7 @@
       "aim": 17,
       "right_approach": 18,
       "press": 14,
-      "success": 13
+      "success": 14
     },
     "press_aim_error_deg": {
       "n": 14,
@@ -197,10 +199,10 @@
       "p95": 10.264920408390903
     },
     "successful_shot_latency_seconds": {
-      "n": 13,
-      "mean": 8.773076923076923,
-      "median": 8.25,
-      "p95": 12.399999999999991
+      "n": 14,
+      "mean": 8.692857142857143,
+      "median": 8.025,
+      "p95": 12.024999999999999
     },
     "any_press_latency_seconds": {
       "n": 14,
@@ -287,36 +289,36 @@
   },
   "paired_success": {
     "both": {
-      "count": 9,
+      "count": 12,
       "seeds": [
         251201,
+        251203,
         251205,
         251206,
         251208,
         251209,
+        251210,
         251213,
         251216,
         251218,
-        251219
+        251219,
+        251220
       ]
     },
     "first_only": {
-      "count": 5,
+      "count": 4,
       "seeds": [
         251204,
-        251210,
         251211,
         251212,
         251215
       ]
     },
     "second_only": {
-      "count": 4,
+      "count": 2,
       "seeds": [
         251202,
-        251203,
-        251214,
-        251220
+        251214
       ]
     },
     "neither": {
@@ -326,12 +328,12 @@
         251217
       ]
     },
-    "mcnemar_exact_p": 1.0,
+    "mcnemar_exact_p": 0.6875,
     "paired_diff": {
-      "delta_pp": -5.0,
+      "delta_pp": -10.0,
       "ci95_pp": [
         -35.0,
-        25.0
+        15.0
       ],
       "resamples": 10000,
       "bootstrap_seed": 20261205
@@ -398,22 +400,12 @@
     {
       "first": "success",
       "second": "success",
-      "count": 9
-    },
-    {
-      "first": "success",
-      "second": "tilted",
-      "count": 1
+      "count": 12
     },
     {
       "first": "success",
       "second": "timeout",
       "count": 4
-    },
-    {
-      "first": "tilted",
-      "second": "success",
-      "count": 2
     },
     {
       "first": "timeout",

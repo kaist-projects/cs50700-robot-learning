@@ -104,7 +104,7 @@ Locked under the pre-registered `dev-20` selection gate (`dev20_selection_roll10
 
 ## 5. Stage 4 Primary Multi-Seed `test-80` Comparison (`252001–252080`, `|roll| <= 15.0°`)
 
-### Per-Seed and Pooled Outcomes ([pooled_3seed_test80.json](file:///home/ubuntu/cs577/smolvla-camera/runs_a100/summary/pooled_3seed_test80.json), [paired_test80_s17.json](file:///home/ubuntu/cs577/smolvla-camera/runs_a100/summary/paired_test80_s17.json), [paired_test80_s18.json](file:///home/ubuntu/cs577/smolvla-camera/runs_a100/summary/paired_test80_s18.json), [paired_test80_s19.json](file:///home/ubuntu/cs577/smolvla-camera/runs_a100/summary/paired_test80_s19.json))
+### Per-Seed and Pooled Outcomes ([pooled_3seed_test80.json](results/summary/pooled_3seed_test80.json), [paired_test80_s17.json](results/summary/paired_test80_s17.json), [paired_test80_s18.json](results/summary/paired_test80_s18.json), [paired_test80_s19.json](results/summary/paired_test80_s19.json))
 
 | Seed | Method | Valid Photos (`15°`) | Press Rate | Cond. Acc (`15°`) | `off_aim` / `tilted` / `timeout` | Aim° (Mean / p95) | \|Roll\|° (Mean / p95) | Paired Δ Success (95% CI, McNemar `p`) |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -139,7 +139,7 @@ Zero camera drops (`dropped = 0`) occurred across all `480` pooled rollouts. Acr
 
 ## 7. Discussion: The Cantilevered Tilted-Press Phenomenon & Possible Fixes
 
-Even though relaxing the roll limit from `10.0°` to `15.0°` flips pooled `test-80` success in HAF's favor (`64.58% vs. 61.67%`, `+2.92 pp`), examining the **moderate-sag (`10°–15°`) and severe-tilt (`>15°`) presses** reveals three concrete physical, dataset, and architectural causes—and clear engineering fixes ([haf_roll_tilt_explanation.png](file:///home/ubuntu/cs577/smolvla-camera/figures/haf_roll_tilt_explanation.png)).
+Even though relaxing the roll limit from `10.0°` to `15.0°` flips pooled `test-80` success in HAF's favor (`64.58% vs. 61.67%`, `+2.92 pp`), examining the **moderate-sag (`10°–15°`) and severe-tilt (`>15°`) presses** reveals three concrete physical, dataset, and architectural causes—and clear engineering fixes ([haf_roll_tilt_explanation.png](figures/haf_roll_tilt_explanation.png)).
 
 ### A. Roll-Threshold Sensitivity (`summary_roll10/` vs. `summary/`)
 
@@ -168,7 +168,7 @@ Even though relaxing the roll limit from `10.0°` to `15.0°` flips pooled `test
 
 ## 8. Artifact Index
 
-- Architecture & Training Code: [haf_smolvla.py](file:///home/ubuntu/cs577/smolvla-camera/haf_smolvla.py), [train_smolvla.py](file:///home/ubuntu/cs577/smolvla-camera/train_smolvla.py), [run_haf.py](file:///home/ubuntu/cs577/smolvla-camera/run_haf.py)
-- Evaluation & Orchestration: [eval_sim.py](file:///home/ubuntu/cs577/smolvla-camera/eval_sim.py), [inference_worker.py](file:///home/ubuntu/cs577/smolvla-camera/inference_worker.py), [aggregate_paired.py](file:///home/ubuntu/cs577/smolvla-camera/aggregate_paired.py), [run_a100_suite.py](file:///home/ubuntu/cs577/smolvla-camera/run_a100_suite.py), [test_haf_dryrun.py](file:///home/ubuntu/cs577/smolvla-camera/test_haf_dryrun.py)
-- Visualization & Figures: [plot_roll_explanation.py](file:///home/ubuntu/cs577/smolvla-camera/plot_roll_explanation.py), [haf_roll_tilt_explanation.png](file:///home/ubuntu/cs577/smolvla-camera/figures/haf_roll_tilt_explanation.png)
-- A100 Run Data & Summaries: [runs_a100](file:///home/ubuntu/cs577/smolvla-camera/runs_a100), [pooled_3seed_test80.json](file:///home/ubuntu/cs577/smolvla-camera/runs_a100/summary/pooled_3seed_test80.json) (`15°`), [summary_roll10](file:///home/ubuntu/cs577/smolvla-camera/runs_a100/summary_roll10) (`10°` archive), [latency_a100.json](file:///home/ubuntu/cs577/smolvla-camera/runs_a100/latency_a100.json), [profiles/summary.json](file:///home/ubuntu/cs577/smolvla-camera/runs_a100/profiles/summary.json)
+- Architecture & Training Code: [haf_smolvla.py](haf_smolvla.py), [train_smolvla.py](train_smolvla.py), [run_haf.py](run_haf.py)
+- Evaluation & Orchestration: [eval_sim.py](eval_sim.py), [inference_worker.py](inference_worker.py), [aggregate_paired.py](aggregate_paired.py), [run_a100_suite.py](run_a100_suite.py), [test_haf_dryrun.py](test_haf_dryrun.py)
+- Visualization & Figures: [plot_roll_explanation.py](plot_roll_explanation.py), [haf_roll_tilt_explanation.png](figures/haf_roll_tilt_explanation.png)
+- A100 Run Data & Summaries: [runs_a100](runs_a100), [pooled_3seed_test80.json](results/summary/pooled_3seed_test80.json) (`15°`), [summary_roll10](results/summary_roll10) (`10°` archive), [latency_a100.json](results/latency_a100.json), [profiles/summary.json](results/profiles/summary.json)
