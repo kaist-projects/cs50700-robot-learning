@@ -1,0 +1,23 @@
+{
+  "event": "profile",
+  "arch": "haf",
+  "updates": 16,
+  "warmup_updates": 5,
+  "batch_size": 8,
+  "effective_batch_size": 8,
+  "horizon": 16,
+  "precision": "bf16",
+  "image_shape": [
+    512,
+    512
+  ],
+  "elapsed_seconds": 6.29934634700021,
+  "steps_per_second": 2.5399460703759056,
+  "samples_per_second": 20.319568563007245,
+  "peak_allocated_gib": 3.860025405883789,
+  "peak_reserved_gib": 3.927734375,
+  "peak_process_sample_mib": 4540,
+  "device_total_gib": 79.249755859375,
+  "loss": 2.8403103351593018,
+  "grad_norm": 12.263250350952148
+}

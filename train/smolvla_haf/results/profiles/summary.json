@@ -1,0 +1,143 @@
+{
+  "t_base_a100_seconds": 2571.3,
+  "profiles": {
+    "single_bs4": {
+      "event": "profile",
+      "arch": "single",
+      "updates": 16,
+      "warmup_updates": 5,
+      "batch_size": 4,
+      "effective_batch_size": 4,
+      "horizon": 16,
+      "precision": "bf16",
+      "image_shape": [
+        512,
+        512
+      ],
+      "elapsed_seconds": 2.46552785699987,
+      "steps_per_second": 6.489482548158791,
+      "samples_per_second": 25.957930192635164,
+      "peak_allocated_gib": 2.479933738708496,
+      "peak_reserved_gib": 2.5546875,
+      "peak_process_sample_mib": 3134,
+      "device_total_gib": 79.249755859375,
+      "loss": 4.756858825683594,
+      "grad_norm": 22.55451774597168
+    },
+    "single_bs8": {
+      "event": "profile",
+      "arch": "single",
+      "updates": 16,
+      "warmup_updates": 5,
+      "batch_size": 8,
+      "effective_batch_size": 8,
+      "horizon": 16,
+      "precision": "bf16",
+      "image_shape": [
+        512,
+        512
+      ],
+      "elapsed_seconds": 3.053326934999859,
+      "steps_per_second": 5.240185653424217,
+      "samples_per_second": 41.92148522739374,
+      "peak_allocated_gib": 3.365246295928955,
+      "peak_reserved_gib": 3.505859375,
+      "peak_process_sample_mib": 4108,
+      "device_total_gib": 79.249755859375,
+      "loss": 4.209856033325195,
+      "grad_norm": 14.03963851928711
+    },
+    "single_bs16": {
+      "event": "profile",
+      "arch": "single",
+      "updates": 16,
+      "warmup_updates": 5,
+      "batch_size": 16,
+      "effective_batch_size": 16,
+      "horizon": 16,
+      "precision": "bf16",
+      "image_shape": [
+        512,
+        512
+      ],
+      "elapsed_seconds": 4.114080534000095,
+      "steps_per_second": 3.8890828382601685,
+      "samples_per_second": 62.2253254121627,
+      "peak_allocated_gib": 5.169061660766602,
+      "peak_reserved_gib": 5.4375,
+      "peak_process_sample_mib": 6086,
+      "device_total_gib": 79.249755859375,
+      "loss": 3.7202796936035156,
+      "grad_norm": 11.163619041442871
+    },
+    "haf_bs4": {
+      "event": "profile",
+      "arch": "haf",
+      "updates": 16,
+      "warmup_updates": 5,
+      "batch_size": 4,
+      "effective_batch_size": 4,
+      "horizon": 16,
+      "precision": "bf16",
+      "image_shape": [
+        512,
+        512
+      ],
+      "elapsed_seconds": 5.934824826000295,
+      "steps_per_second": 2.6959515182157467,
+      "samples_per_second": 10.783806072862987,
+      "peak_allocated_gib": 2.7292957305908203,
+      "peak_reserved_gib": 2.822265625,
+      "peak_process_sample_mib": 3408,
+      "device_total_gib": 79.249755859375,
+      "loss": 1.146878719329834,
+      "grad_norm": 4.5121870040893555
+    },
+    "haf_bs8": {
+      "event": "profile",
+      "arch": "haf",
+      "updates": 16,
+      "warmup_updates": 5,
+      "batch_size": 8,
+      "effective_batch_size": 8,
+      "horizon": 16,
+      "precision": "bf16",
+      "image_shape": [
+        512,
+        512
+      ],
+      "elapsed_seconds": 6.29934634700021,
+      "steps_per_second": 2.5399460703759056,
+      "samples_per_second": 20.319568563007245,
+      "peak_allocated_gib": 3.860025405883789,
+      "peak_reserved_gib": 3.927734375,
+      "peak_process_sample_mib": 4540,
+      "device_total_gib": 79.249755859375,
+      "loss": 2.8403103351593018,
+      "grad_norm": 12.263250350952148
+    },
+    "haf_bs16": {
+      "event": "profile",
+      "arch": "haf",
+      "updates": 16,
+      "warmup_updates": 5,
+      "batch_size": 16,
+      "effective_batch_size": 16,
+      "horizon": 16,
+      "precision": "bf16",
+      "image_shape": [
+        512,
+        512
+      ],
+      "elapsed_seconds": 7.357446746999813,
+      "steps_per_second": 2.174667456006312,
+      "samples_per_second": 34.794679296100995,
+      "peak_allocated_gib": 6.114153861999512,
+      "peak_reserved_gib": 6.259765625,
+      "peak_process_sample_mib": 6928,
+      "device_total_gib": 79.249755859375,
+      "loss": 2.2334911823272705,
+      "grad_norm": 7.788103103637695
+    }
+  }
+}

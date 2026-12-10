@@ -1,0 +1,7 @@
+{"arch": "single", "batch_size": 16, "device": "NVIDIA A100 80GB PCIe", "effective_batch_size": 16, "event": "start", "horizon": 16, "precision": "bf16", "profile": true, "resolved_image_shape": [512, 512], "resumed_from": 0, "tail_mode": "zero", "total_params": 450046176, "train_frames": 14905, "trainable_params": 99880992, "val_frames": 2993}
+{"event": "profile_warmup", "grad_norm": 14.248887062072754, "loss": 3.4467360973358154, "step": 1}
+{"event": "profile_warmup", "grad_norm": 10.990628242492676, "loss": 3.4433484077453613, "step": 2}
+{"event": "profile_warmup", "grad_norm": 10.591215133666992, "loss": 2.6079599857330322, "step": 3}
+{"event": "profile_warmup", "grad_norm": 18.16047477722168, "loss": 6.015471458435059, "step": 4}
+{"event": "profile_warmup", "grad_norm": 16.89148712158203, "loss": 5.787413120269775, "step": 5}
+{"arch": "single", "batch_size": 16, "device_total_gib": 79.249755859375, "effective_batch_size": 16, "elapsed_seconds": 4.114080534000095, "event": "profile", "grad_norm": 11.163619041442871, "horizon": 16, "image_shape": [512, 512], "loss": 3.7202796936035156, "peak_allocated_gib": 5.169061660766602, "peak_process_sample_mib": 6086, "peak_reserved_gib": 5.4375, "precision": "bf16", "samples_per_second": 62.2253254121627, "steps_per_second": 3.8890828382601685, "updates": 16, "warmup_updates": 5}

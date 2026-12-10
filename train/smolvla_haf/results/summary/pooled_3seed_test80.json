@@ -1,0 +1,188 @@
+{
+  "training_seeds": [
+    17,
+    18,
+    19
+  ],
+  "episodes_per_seed": 80,
+  "total_episodes_per_method": 240,
+  "protocol": {
+    "max_aim_deg": 5.0,
+    "max_roll_deg": 15.0
+  },
+  "per_seed": {
+    "17": {
+      "single_successes": 50,
+      "single_success_rate": 0.625,
+      "single_presses": 54,
+      "haf_successes": 49,
+      "haf_success_rate": 0.6125,
+      "haf_presses": 55,
+      "delta_pp": -1.2499999999999956
+    },
+    "18": {
+      "single_successes": 48,
+      "single_success_rate": 0.6,
+      "single_presses": 51,
+      "haf_successes": 55,
+      "haf_success_rate": 0.6875,
+      "haf_presses": 59,
+      "delta_pp": 8.750000000000002
+    },
+    "19": {
+      "single_successes": 50,
+      "single_success_rate": 0.625,
+      "single_presses": 55,
+      "haf_successes": 51,
+      "haf_success_rate": 0.6375,
+      "haf_presses": 54,
+      "delta_pp": 1.2499999999999956
+    }
+  },
+  "seed_level_stats": {
+    "single_success_rate_mean": 0.6166666666666667,
+    "single_success_rate_sd": 0.014433756729740658,
+    "haf_success_rate_mean": 0.6458333333333334,
+    "haf_success_rate_sd": 0.03818813079129865,
+    "single_press_rate_mean": 0.6666666666666666,
+    "single_press_rate_sd": 0.02602082499332669,
+    "haf_press_rate_mean": 0.7000000000000001,
+    "haf_press_rate_sd": 0.03307189138830739
+  },
+  "single_pooled": {
+    "episodes": 240,
+    "successes": 148,
+    "success_rate": 0.6166666666666667,
+    "shutter_presses": 160,
+    "shutter_press_rate": 0.6666666666666666,
+    "outcomes": {
+      "success": 148,
+      "off_aim": 9,
+      "tilted": 3,
+      "dropped": 0,
+      "timeout": 80
+    },
+    "press_aim_error_deg": {
+      "n": 160,
+      "mean": 2.1036919040837683,
+      "median": 1.5646677925553076,
+      "p95": 5.99093149001643
+    },
+    "press_absolute_roll_deg": {
+      "n": 160,
+      "mean": 5.32731233954018,
+      "median": 4.969178327244701,
+      "p95": 11.561826790748343
+    },
+    "successful_shot_latency_seconds": {
+      "n": 148,
+      "mean": 7.949324324324325,
+      "median": 7.65,
+      "p95": 10.802500000000006
+    }
+  },
+  "haf_pooled": {
+    "episodes": 240,
+    "successes": 155,
+    "success_rate": 0.6458333333333334,
+    "shutter_presses": 168,
+    "shutter_press_rate": 0.7,
+    "outcomes": {
+      "success": 155,
+      "off_aim": 7,
+      "tilted": 6,
+      "dropped": 0,
+      "timeout": 72
+    },
+    "press_aim_error_deg": {
+      "n": 168,
+      "mean": 2.0204247271967444,
+      "median": 1.580847923729686,
+      "p95": 4.655578793124353
+    },
+    "press_absolute_roll_deg": {
+      "n": 168,
+      "mean": 6.375280222036204,
+      "median": 5.6306784097590175,
+      "p95": 14.40415287972426
+    },
+    "successful_shot_latency_seconds": {
+      "n": 155,
+      "mean": 8.39225806451613,
+      "median": 8.05,
+      "p95": 10.865
+    },
+    "stage_revisions": {
+      "pos_s1_s2_m": {
+        "n": 3651,
+        "mean": 0.006767135969039447,
+        "median": 0.005577652715146542,
+        "p95": 0.013305341359227896
+      },
+      "pos_s2_s3_m": {
+        "n": 3651,
+        "mean": 0.004401616975476328,
+        "median": 0.0036401203833520412,
+        "p95": 0.008271909784525633
+      },
+      "rot_s2_s3_frob": {
+        "n": 3651,
+        "mean": 0.012619631031606682,
+        "median": 0.011296393349766731,
+        "p95": 0.022640992887318134
+      }
+    }
+  },
+  "paired_success": {
+    "total_pairs": 240,
+    "both": 113,
+    "first_only": 35,
+    "second_only": 42,
+    "neither": 50,
+    "mcnemar_exact_p": 0.49438227369550003,
+    "paired_bootstrap_240": {
+      "delta_pp": 2.9166666666666665,
+      "ci95_pp": [
+        -4.166666666666667,
+        10.0
+      ],
+      "resamples": 10000,
+      "bootstrap_seed": 20261205
+    },
+    "cluster_bootstrap_80": {
+      "delta_pp": 2.916666666666667,
+      "ci95_pp": [
+        -4.999999999999999,
+        10.833333333333334
+      ],
+      "resamples": 10000,
+      "bootstrap_seed": 20261212
+    }
+  },
+  "paired_shutter_press": {
+    "total_pairs": 240,
+    "both": 127,
+    "first_only": 33,
+    "second_only": 41,
+    "neither": 39,
+    "mcnemar_exact_p": 0.4159851975073048,
+    "paired_bootstrap_240": {
+      "delta_pp": 3.3333333333333335,
+      "ci95_pp": [
+        -3.75,
+        10.416666666666666
+      ],
+      "resamples": 10000,
+      "bootstrap_seed": 20261205
+    },
+    "cluster_bootstrap_80": {
+      "delta_pp": 3.333333333333333,
+      "ci95_pp": [
+        -4.166666666666666,
+        11.25
+      ],
+      "resamples": 10000,
+      "bootstrap_seed": 20261212
+    }
+  }
+}

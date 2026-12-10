@@ -1,0 +1,45 @@
+{
+  "mounts": {
+    "left": {
+      "pos": [
+        0.09,
+        -0.16,
+        0.06
+      ],
+      "rot": [
+        0.06543663550656868,
+        -0.0654366355065687,
+        0.7040724726429662,
+        0.7040724726429664
+      ],
+      "convention": "world",
+      "look_at": [
+        0.09,
+        0,
+        0.09
+      ]
+    },
+    "right": {
+      "pos": [
+        -0.04,
+        -0.16,
+        0.06
+      ],
+      "rot": [
+        0.09361790418189864,
+        -0.11990360289320498,
+        0.6082498462789961,
+        0.7790320523132505
+      ],
+      "convention": "world",
+      "look_at": [
+        0,
+        0,
+        0.112
+      ]
+    }
+  },
+  "frame": "panda_hand",
+  "selection": "Fixed side mounts selected from original and 24 candidate placements on demos 0,40,119 at start/mid/final. Focal length and resolution unchanged.",
+  "hardware_note": "Virtual optical mounts; no camera housing or bracket collisions modeled."
+}

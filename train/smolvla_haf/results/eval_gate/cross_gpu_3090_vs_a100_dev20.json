@@ -1,0 +1,403 @@
+{
+  "seed_order": [
+    251201,
+    251202,
+    251203,
+    251204,
+    251205,
+    251206,
+    251207,
+    251208,
+    251209,
+    251210,
+    251211,
+    251212,
+    251213,
+    251214,
+    251215,
+    251216,
+    251217,
+    251218,
+    251219,
+    251220
+  ],
+  "checkpoint_order": [
+    10000,
+    10000
+  ],
+  "variant_order": [
+    null,
+    "single-steps10-step10000"
+  ],
+  "protocol": {
+    "max_steps": 400,
+    "action_steps": 16,
+    "seconds_per_step": 0.05,
+    "initial_pose_pair_tolerance": 1e-05
+  },
+  "first": {
+    "checkpoint_path": "/home/ubuntu/cs577/smolvla-camera/runs/shutter/train/step-00010000",
+    "arch": "smolvla",
+    "variant": null,
+    "trainable_sha256": null,
+    "num_steps": null,
+    "total_nfe": null,
+    "episodes": 20,
+    "successes": 12,
+    "success_rate": 0.6,
+    "shutter_presses": 17,
+    "shutter_press_rate": 0.85,
+    "approaches_without_press": 1,
+    "outcomes": {
+      "success": 12,
+      "off_aim": 3,
+      "tilted": 2,
+      "dropped": 0,
+      "timeout": 3
+    },
+    "stage_counts": {
+      "grasp_approach": 19,
+      "lift": 18,
+      "aim": 16,
+      "right_approach": 18,
+      "press": 17,
+      "success": 12
+    },
+    "press_aim_error_deg": {
+      "n": 17,
+      "mean": 2.4701083247421836,
+      "median": 1.720218467352325,
+      "p95": 7.197649078491204
+    },
+    "press_roll_deg": {
+      "n": 17,
+      "mean": 4.462233409400791,
+      "median": 2.3154404571032052,
+      "p95": 13.869921964275369
+    },
+    "press_absolute_roll_deg": {
+      "n": 17,
+      "mean": 4.782710395576664,
+      "median": 2.3154404571032052,
+      "p95": 13.869921964275369
+    },
+    "successful_shot_latency_seconds": {
+      "n": 12,
+      "mean": 7.65,
+      "median": 7.3500000000000005,
+      "p95": 9.06
+    },
+    "any_press_latency_seconds": {
+      "n": 17,
+      "mean": 7.741176470588235,
+      "median": 7.6000000000000005,
+      "p95": 8.86
+    },
+    "policy_request_round_trip_seconds": {
+      "n": 245,
+      "mean": 0.5330520604680083,
+      "median": 0.5393537720665336,
+      "p95": 0.5920293176546693
+    },
+    "mean_metrics": {
+      "min_left_grasp_distance_m": {
+        "n": 20,
+        "mean": 0.010634077391906069,
+        "median": 0.009638429100292358,
+        "p95": 0.018427302106736418
+      },
+      "min_right_shutter_distance_m": {
+        "n": 20,
+        "mean": 0.05459269330666239,
+        "median": 0.011391257157649562,
+        "p95": 0.2717709481332013
+      },
+      "max_lift_m": {
+        "n": 20,
+        "mean": 0.1696528187021613,
+        "median": 0.18275600671768188,
+        "p95": 0.21421042457222939
+      },
+      "min_lifted_aim_error_deg": {
+        "n": 18,
+        "mean": 1.9613203892279107,
+        "median": 0.918714177745576,
+        "p95": 7.073311567788351
+      },
+      "max_shutter_depth_m": {
+        "n": 20,
+        "mean": 0.0029443365456245374,
+        "median": 0.0032903080573305488,
+        "p95": 0.004114331887103617
+      },
+      "sim_seconds": {
+        "n": 20,
+        "mean": 9.58,
+        "median": 7.725,
+        "p95": 20.0
+      },
+      "wall_seconds": {
+        "n": 20,
+        "mean": 163.8040519514587,
+        "median": 138.31888700835407,
+        "p95": 323.61001205858776
+      }
+    }
+  },
+  "second": {
+    "checkpoint_path": "/home/robot/cs577/cs50700-robot-learning/train/smolvla_haf/runs/shutter/train/step-00010000",
+    "arch": "single",
+    "variant": "single-steps10-step10000",
+    "trainable_sha256": "91ce5dd97a48749202d8786980cc700ba06cf402d2507b691e78e1a48318199f",
+    "num_steps": 10,
+    "total_nfe": 10,
+    "episodes": 20,
+    "successes": 14,
+    "success_rate": 0.7,
+    "shutter_presses": 16,
+    "shutter_press_rate": 0.8,
+    "approaches_without_press": 1,
+    "outcomes": {
+      "success": 14,
+      "off_aim": 0,
+      "tilted": 2,
+      "dropped": 0,
+      "timeout": 4
+    },
+    "stage_counts": {
+      "grasp_approach": 19,
+      "lift": 17,
+      "aim": 16,
+      "right_approach": 17,
+      "press": 16,
+      "success": 14
+    },
+    "press_aim_error_deg": {
+      "n": 16,
+      "mean": 2.070042388000534,
+      "median": 1.677248199819041,
+      "p95": 4.1726172054741495
+    },
+    "press_roll_deg": {
+      "n": 16,
+      "mean": 5.136450497645898,
+      "median": 3.395011285783119,
+      "p95": 12.838931466020838
+    },
+    "press_absolute_roll_deg": {
+      "n": 16,
+      "mean": 5.143090015102701,
+      "median": 3.395011285783119,
+      "p95": 12.838931466020838
+    },
+    "successful_shot_latency_seconds": {
+      "n": 14,
+      "mean": 7.689285714285715,
+      "median": 7.4750000000000005,
+      "p95": 8.9575
+    },
+    "any_press_latency_seconds": {
+      "n": 16,
+      "mean": 7.7875000000000005,
+      "median": 7.7250000000000005,
+      "p95": 9.3375
+    },
+    "policy_request_round_trip_seconds": {
+      "n": 263,
+      "mean": 0.316479489589425,
+      "median": 0.3074927020006726,
+      "p95": 0.3491640754998116
+    },
+    "mean_metrics": {
+      "min_left_grasp_distance_m": {
+        "n": 20,
+        "mean": 0.01077013036510984,
+        "median": 0.0077812589049481426,
+        "p95": 0.03415550297287765
+      },
+      "min_right_shutter_distance_m": {
+        "n": 20,
+        "mean": 0.06464901702039298,
+        "median": 0.010260471456039113,
+        "p95": 0.26569547197382715
+      },
+      "max_lift_m": {
+        "n": 20,
+        "mean": 0.1647564133629203,
+        "median": 0.1890234500169754,
+        "p95": 0.22463984340429308
+      },
+      "min_lifted_aim_error_deg": {
+        "n": 17,
+        "mean": 1.3074283528873838,
+        "median": 0.7981938890151142,
+        "p95": 3.8899445332765645
+      },
+      "max_shutter_depth_m": {
+        "n": 20,
+        "mean": 0.0029071034499793314,
+        "median": 0.0033054969971999526,
+        "p95": 0.0038276607985608282
+      },
+      "sim_seconds": {
+        "n": 20,
+        "mean": 10.23,
+        "median": 7.95,
+        "p95": 20.0
+      },
+      "wall_seconds": {
+        "n": 20,
+        "mean": 33.05358505300005,
+        "median": 25.625044418500238,
+        "p95": 65.76470595014985
+      }
+    },
+    "worker_inference_seconds": {
+      "n": 263,
+      "mean": 0.31521793569964573,
+      "median": 0.3062738660000832,
+      "p95": 0.34790665400041687
+    }
+  },
+  "paired_success": {
+    "both": {
+      "count": 10,
+      "seeds": [
+        251201,
+        251203,
+        251204,
+        251205,
+        251206,
+        251208,
+        251210,
+        251213,
+        251219,
+        251220
+      ]
+    },
+    "first_only": {
+      "count": 2,
+      "seeds": [
+        251211,
+        251218
+      ]
+    },
+    "second_only": {
+      "count": 4,
+      "seeds": [
+        251209,
+        251212,
+        251214,
+        251216
+      ]
+    },
+    "neither": {
+      "count": 4,
+      "seeds": [
+        251202,
+        251207,
+        251215,
+        251217
+      ]
+    },
+    "mcnemar_exact_p": 0.6875,
+    "paired_diff": {
+      "delta_pp": 10.0,
+      "ci95_pp": [
+        -15.0,
+        35.0
+      ],
+      "resamples": 10000,
+      "bootstrap_seed": 20261205
+    }
+  },
+  "paired_shutter_press": {
+    "both": {
+      "count": 14,
+      "seeds": [
+        251201,
+        251203,
+        251204,
+        251205,
+        251206,
+        251208,
+        251209,
+        251210,
+        251212,
+        251213,
+        251214,
+        251216,
+        251219,
+        251220
+      ]
+    },
+    "first_only": {
+      "count": 3,
+      "seeds": [
+        251211,
+        251215,
+        251218
+      ]
+    },
+    "second_only": {
+      "count": 2,
+      "seeds": [
+        251202,
+        251207
+      ]
+    },
+    "neither": {
+      "count": 1,
+      "seeds": [
+        251217
+      ]
+    },
+    "mcnemar_exact_p": 1.0,
+    "paired_diff": {
+      "delta_pp": -5.0,
+      "ci95_pp": [
+        -25.0,
+        15.0
+      ],
+      "resamples": 10000,
+      "bootstrap_seed": 20261206
+    }
+  },
+  "paired_outcomes": [
+    {
+      "first": "off_aim",
+      "second": "success",
+      "count": 3
+    },
+    {
+      "first": "success",
+      "second": "success",
+      "count": 10
+    },
+    {
+      "first": "success",
+      "second": "timeout",
+      "count": 2
+    },
+    {
+      "first": "tilted",
+      "second": "success",
+      "count": 1
+    },
+    {
+      "first": "tilted",
+      "second": "timeout",
+      "count": 1
+    },
+    {
+      "first": "timeout",
+      "second": "tilted",
+      "count": 2
+    },
+    {
+      "first": "timeout",
+      "second": "timeout",
+      "count": 1
+    }
+  ]
+}

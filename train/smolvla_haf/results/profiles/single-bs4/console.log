@@ -1,0 +1,11 @@
+
+=== /home/robot/cs577/cs50700-robot-learning/train/smolvla_haf/.venv/bin/python /home/robot/cs577/cs50700-robot-learning/train/smolvla_haf/train_smolvla.py --dataset /home/robot/cs577/cs50700-robot-learning/train/smolvla_haf/dataset.hdf5 --manifest /home/robot/cs577/cs50700-robot-learning/train/smolvla_haf/manifest.json --base /home/robot/cs577/cs50700-robot-learning/train/smolvla_haf/assets/smolvla_base --backbone /home/robot/cs577/cs50700-robot-learning/train/smolvla_haf/assets/smolvlm_processor --arch single --batch-size 4 --accumulate 1 --horizon 16 --workers 4 --device cuda:0 --profile-warmup 5 --profile-steps 16 --output /home/robot/cs577/cs50700-robot-learning/train/smolvla_haf/runs_a100/profiles/single-bs4 ===
+Reducing the number of VLM layers to 16 ...
+Loading weights from local directory
+{"arch": "single", "batch_size": 4, "device": "NVIDIA A100 80GB PCIe", "effective_batch_size": 4, "event": "start", "horizon": 16, "precision": "bf16", "profile": true, "resolved_image_shape": [512, 512], "resumed_from": 0, "tail_mode": "zero", "total_params": 450046176, "train_frames": 14905, "trainable_params": 99880992, "val_frames": 2993}
+{"event": "profile_warmup", "grad_norm": 14.974615097045898, "loss": 2.7370548248291016, "step": 1}
+{"event": "profile_warmup", "grad_norm": 9.234649658203125, "loss": 1.3719428777694702, "step": 2}
+{"event": "profile_warmup", "grad_norm": 37.71303176879883, "loss": 5.305939674377441, "step": 3}
+{"event": "profile_warmup", "grad_norm": 21.645732879638672, "loss": 4.315710544586182, "step": 4}
+{"event": "profile_warmup", "grad_norm": 12.511305809020996, "loss": 1.8544197082519531, "step": 5}
+{"arch": "single", "batch_size": 4, "device_total_gib": 79.249755859375, "effective_batch_size": 4, "elapsed_seconds": 2.46552785699987, "event": "profile", "grad_norm": 22.55451774597168, "horizon": 16, "image_shape": [512, 512], "loss": 4.756858825683594, "peak_allocated_gib": 2.479933738708496, "peak_process_sample_mib": 3134, "peak_reserved_gib": 2.5546875, "precision": "bf16", "samples_per_second": 25.957930192635164, "steps_per_second": 6.489482548158791, "updates": 16, "warmup_updates": 5}

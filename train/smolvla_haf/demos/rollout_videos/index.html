@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAF-SmolVLA Closed-Loop Rollout Demonstrations (10 Success / 10 Failure)</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f141d;
+    --panel: #171f2e;
+    --border: #28354b;
+    --text: #e6edf7;
+    --muted: #9eb0cb;
+    --ok-bg: #143d29;
+    --ok-fg: #5de29c;
+    --fail-bg: #441920;
+    --fail-fg: #ff7b8a;
+    --accent: #6aa9ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0 auto;
+    padding: 28px;
+    max-width: 1400px;
+  }
+  h1 { margin: 0 0 8px; font-size: 26px; }
+  h2 { margin: 32px 0 14px; font-size: 21px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  p { color: var(--muted); line-height: 1.55; margin: 6px 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .controls {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin: 20px 0 12px; padding: 14px 16px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    position: sticky; top: 10px; z-index: 10;
+  }
+  button, select {
+    font: inherit; padding: 7px 12px; border-radius: 6px;
+    border: 1px solid var(--border); background: #202b3e; color: var(--text); cursor: pointer;
+  }
+  button:hover { background: #293852; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; }
+  .card-head h3 { margin: 0; font-size: 17px; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.04em; }
+  .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .badge-fail { background: var(--fail-bg); color: var(--fail-fg); }
+  video { width: 100%; height: auto; background: #000; border-radius: 8px; }
+  .meta {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px;
+    font-size: 13px; color: var(--muted);
+  }
+  .meta strong { color: var(--text); }
+  .card-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <h1>HAF-SmolVLA Closed-Loop Rollout Demonstrations</h1>
+  <p>Checkpoint: <code>haf_locked_s17 / step-00010000</code> (10 flow steps, 16-step chunk). Criteria: shutter depth &gt; 3.0 mm, lens aim error &le; 5.0&deg;, |roll| &le; 15.0&deg; within 400 steps.</p>
+  <p>Each 896&times;1040 20 fps MP4 shows synchronized <code>table_cam</code>, <code>lens_cam</code>, <code>left_wrist_cam</code>, and <code>right_wrist_cam</code> views with a live metric HUD and 1 s terminal freeze frame. <a href="manifest.json">manifest.json</a></p>
+
+  <div class="controls">
+    <label for="playback-speed">Playback speed:</label>
+    <select id="playback-speed">
+      <option value="0.25">0.25&times;</option>
+      <option value="0.5">0.5&times;</option>
+      <option value="1" selected>1&times;</option>
+    </select>
+    <button type="button" id="pause-all">Pause all</button>
+  </div>
+
+  <h2>10 Successful Rollouts</h2>
+  <div class="grid">
+    <article class="card">
+  <div class="card-head">
+    <h3>#01 · Seed 252053</h3>
+    <span class="badge badge-ok">SUCCESS</span>
+  </div>
+  <video controls preload="metadata" poster="success_01_seed252053_success_poster.jpg" src="success_01_seed252053_success.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>145</strong> (7.25 s)</span>
+    <span>Max depth: <strong>3.21 mm</strong></span>
+    <span>Press aim: <strong>2.48°</strong></span>
+    <span>Press roll: <strong>8.72°</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="success_01_seed252053_success.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#02 · Seed 252014</h3>
+    <span class="badge badge-ok">SUCCESS</span>
+  </div>
+  <video controls preload="metadata" poster="success_02_seed252014_success_poster.jpg" src="success_02_seed252014_success.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>151</strong> (7.55 s)</span>
+    <span>Max depth: <strong>3.76 mm</strong></span>
+    <span>Press aim: <strong>1.26°</strong></span>
+    <span>Press roll: <strong>1.77°</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="success_02_seed252014_success.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#03 · Seed 252016</h3>
+    <span class="badge badge-ok">SUCCESS</span>
+  </div>
+  <video controls preload="metadata" poster="success_03_seed252016_success_poster.jpg" src="success_03_seed252016_success.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>183</strong> (9.15 s)</span>
+    <span>Max depth: <strong>3.68 mm</strong></span>
+    <span>Press aim: <strong>1.90°</strong></span>
+    <span>Press roll: <strong>1.38°</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="success_03_seed252016_success.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#04 · Seed 252042</h3>
+    <span class="badge badge-ok">SUCCESS</span>
+  </div>
+  <video controls preload="metadata" poster="success_04_seed252042_success_poster.jpg" src="success_04_seed252042_success.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>153</strong> (7.65 s)</span>
+    <span>Max depth: <strong>3.04 mm</strong></span>
+    <span>Press aim: <strong>1.26°</strong></span>
+    <span>Press roll: <strong>10.48°</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="success_04_seed252042_success.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#05 · Seed 252024</h3>
+    <span class="badge badge-ok">SUCCESS</span>
+  </div>
+  <video controls preload="metadata" poster="success_05_seed252024_success_poster.jpg" src="success_05_seed252024_success.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>166</strong> (8.30 s)</span>
+    <span>Max depth: <strong>3.16 mm</strong></span>
+    <span>Press aim: <strong>1.06°</strong></span>
+    <span>Press roll: <strong>6.57°</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="success_05_seed252024_success.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#06 · Seed 252026</h3>
+    <span class="badge badge-ok">SUCCESS</span>
+  </div>
+  <video controls preload="metadata" poster="success_06_seed252026_success_poster.jpg" src="success_06_seed252026_success.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>168</strong> (8.40 s)</span>
+    <span>Max depth: <strong>3.08 mm</strong></span>
+    <span>Press aim: <strong>1.95°</strong></span>
+    <span>Press roll: <strong>6.75°</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="success_06_seed252026_success.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#07 · Seed 252079</h3>
+    <span class="badge badge-ok">SUCCESS</span>
+  </div>
+  <video controls preload="metadata" poster="success_07_seed252079_success_poster.jpg" src="success_07_seed252079_success.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>164</strong> (8.20 s)</span>
+    <span>Max depth: <strong>3.07 mm</strong></span>
+    <span>Press aim: <strong>3.38°</strong></span>
+    <span>Press roll: <strong>8.86°</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="success_07_seed252079_success.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#08 · Seed 252006</h3>
+    <span class="badge badge-ok">SUCCESS</span>
+  </div>
+  <video controls preload="metadata" poster="success_08_seed252006_success_poster.jpg" src="success_08_seed252006_success.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>150</strong> (7.50 s)</span>
+    <span>Max depth: <strong>3.08 mm</strong></span>
+    <span>Press aim: <strong>0.54°</strong></span>
+    <span>Press roll: <strong>6.50°</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="success_08_seed252006_success.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#09 · Seed 252077</h3>
+    <span class="badge badge-ok">SUCCESS</span>
+  </div>
+  <video controls preload="metadata" poster="success_09_seed252077_success_poster.jpg" src="success_09_seed252077_success.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>218</strong> (10.90 s)</span>
+    <span>Max depth: <strong>3.63 mm</strong></span>
+    <span>Press aim: <strong>2.30°</strong></span>
+    <span>Press roll: <strong>5.20°</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="success_09_seed252077_success.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#10 · Seed 252002</h3>
+    <span class="badge badge-ok">SUCCESS</span>
+  </div>
+  <video controls preload="metadata" poster="success_10_seed252002_success_poster.jpg" src="success_10_seed252002_success.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>155</strong> (7.75 s)</span>
+    <span>Max depth: <strong>3.68 mm</strong></span>
+    <span>Press aim: <strong>1.96°</strong></span>
+    <span>Press roll: <strong>4.87°</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="success_10_seed252002_success.mp4" download>Download MP4</a>
+  </div>
+</article>
+  </div>
+
+  <h2>10 Failure Rollouts</h2>
+  <div class="grid">
+    <article class="card">
+  <div class="card-head">
+    <h3>#01 · Seed 252020</h3>
+    <span class="badge badge-fail">TIMEOUT</span>
+  </div>
+  <video controls preload="metadata" poster="failure_01_seed252020_timeout_poster.jpg" src="failure_01_seed252020_timeout.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>400</strong> (20.00 s)</span>
+    <span>Max depth: <strong>0.20 mm</strong></span>
+    <span>Press aim: <strong>n/a</strong></span>
+    <span>Press roll: <strong>n/a</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="failure_01_seed252020_timeout.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#02 · Seed 252045</h3>
+    <span class="badge badge-fail">TIMEOUT</span>
+  </div>
+  <video controls preload="metadata" poster="failure_02_seed252045_timeout_poster.jpg" src="failure_02_seed252045_timeout.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>400</strong> (20.00 s)</span>
+    <span>Max depth: <strong>0.23 mm</strong></span>
+    <span>Press aim: <strong>n/a</strong></span>
+    <span>Press roll: <strong>n/a</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="failure_02_seed252045_timeout.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#03 · Seed 252011</h3>
+    <span class="badge badge-fail">TIMEOUT</span>
+  </div>
+  <video controls preload="metadata" poster="failure_03_seed252011_timeout_poster.jpg" src="failure_03_seed252011_timeout.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>400</strong> (20.00 s)</span>
+    <span>Max depth: <strong>0.21 mm</strong></span>
+    <span>Press aim: <strong>n/a</strong></span>
+    <span>Press roll: <strong>n/a</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="failure_03_seed252011_timeout.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#04 · Seed 252007</h3>
+    <span class="badge badge-fail">TILTED</span>
+  </div>
+  <video controls preload="metadata" poster="failure_04_seed252007_tilted_poster.jpg" src="failure_04_seed252007_tilted.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>156</strong> (7.80 s)</span>
+    <span>Max depth: <strong>3.04 mm</strong></span>
+    <span>Press aim: <strong>1.53°</strong></span>
+    <span>Press roll: <strong>15.02°</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="failure_04_seed252007_tilted.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#05 · Seed 252032</h3>
+    <span class="badge badge-fail">TIMEOUT</span>
+  </div>
+  <video controls preload="metadata" poster="failure_05_seed252032_timeout_poster.jpg" src="failure_05_seed252032_timeout.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>400</strong> (20.00 s)</span>
+    <span>Max depth: <strong>0.20 mm</strong></span>
+    <span>Press aim: <strong>n/a</strong></span>
+    <span>Press roll: <strong>n/a</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="failure_05_seed252032_timeout.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#06 · Seed 252029</h3>
+    <span class="badge badge-fail">TILTED</span>
+  </div>
+  <video controls preload="metadata" poster="failure_06_seed252029_tilted_poster.jpg" src="failure_06_seed252029_tilted.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>221</strong> (11.05 s)</span>
+    <span>Max depth: <strong>4.09 mm</strong></span>
+    <span>Press aim: <strong>2.83°</strong></span>
+    <span>Press roll: <strong>17.94°</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="failure_06_seed252029_tilted.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#07 · Seed 252021</h3>
+    <span class="badge badge-fail">TIMEOUT</span>
+  </div>
+  <video controls preload="metadata" poster="failure_07_seed252021_timeout_poster.jpg" src="failure_07_seed252021_timeout.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>400</strong> (20.00 s)</span>
+    <span>Max depth: <strong>0.39 mm</strong></span>
+    <span>Press aim: <strong>n/a</strong></span>
+    <span>Press roll: <strong>n/a</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="failure_07_seed252021_timeout.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#08 · Seed 252043</h3>
+    <span class="badge badge-fail">TIMEOUT</span>
+  </div>
+  <video controls preload="metadata" poster="failure_08_seed252043_timeout_poster.jpg" src="failure_08_seed252043_timeout.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>400</strong> (20.00 s)</span>
+    <span>Max depth: <strong>2.86 mm</strong></span>
+    <span>Press aim: <strong>n/a</strong></span>
+    <span>Press roll: <strong>n/a</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="failure_08_seed252043_timeout.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#09 · Seed 252044</h3>
+    <span class="badge badge-fail">TIMEOUT</span>
+  </div>
+  <video controls preload="metadata" poster="failure_09_seed252044_timeout_poster.jpg" src="failure_09_seed252044_timeout.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>400</strong> (20.00 s)</span>
+    <span>Max depth: <strong>1.94 mm</strong></span>
+    <span>Press aim: <strong>n/a</strong></span>
+    <span>Press roll: <strong>n/a</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="failure_09_seed252044_timeout.mp4" download>Download MP4</a>
+  </div>
+</article>
+<article class="card">
+  <div class="card-head">
+    <h3>#10 · Seed 252046</h3>
+    <span class="badge badge-fail">TIMEOUT</span>
+  </div>
+  <video controls preload="metadata" poster="failure_10_seed252046_timeout_poster.jpg" src="failure_10_seed252046_timeout.mp4"></video>
+  <div class="meta">
+    <span>Steps: <strong>400</strong> (20.00 s)</span>
+    <span>Max depth: <strong>0.23 mm</strong></span>
+    <span>Press aim: <strong>n/a</strong></span>
+    <span>Press roll: <strong>n/a</strong></span>
+  </div>
+  <div class="card-actions">
+    <button type="button" class="jump-final">Jump to final 1.5 s</button>
+    <a class="dl" href="failure_10_seed252046_timeout.mp4" download>Download MP4</a>
+  </div>
+</article>
+  </div>
+
+  <script>
+    const videos = [...document.querySelectorAll('video')];
+    const speed = document.getElementById('playback-speed');
+    function applySpeed() {
+      for (const v of videos) v.playbackRate = Number(speed.value);
+    }
+    speed.addEventListener('change', applySpeed);
+    for (const v of videos) v.addEventListener('loadedmetadata', applySpeed);
+    document.getElementById('pause-all').addEventListener('click', () => {
+      for (const v of videos) v.pause();
+    });
+    for (const btn of document.querySelectorAll('.jump-final')) {
+      btn.addEventListener('click', () => {
+        const v = btn.closest('article').querySelector('video');
+        const jump = () => {
+          if (Number.isFinite(v.duration)) v.currentTime = Math.max(0, v.duration - 1.5);
+        };
+        if (v.readyState >= 1) jump();
+        else { v.addEventListener('loadedmetadata', jump, {once: true}); v.load(); }
+      });
+    }
+    applySpeed();
+  </script>
+</body>
+</html>
